@@ -22,9 +22,10 @@ export const UxLab3ContentNavProgress: React.FC<UxLabProps> = ({ isCompleted, on
   const [menuOpen, setMenuOpen] = useState(false);
   const [testedTabs, setTestedTabs] = useState(false);
 
-  // 4. Progress Bar vs Spinner (#61-#63)
-  const [progressMode, setProgressMode] = useState<'spinner' | 'linear'>('spinner');
+  // 4. Progress Bar vs Spinner vs Fake Looping GIF (#61-#63)
+  const [progressMode, setProgressMode] = useState<'spinner' | 'fake-gif' | 'linear'>('spinner');
   const [pct, setPct] = useState(0);
+  const [fakePct, setFakePct] = useState(25);
   const [testedLinear, setTestedLinear] = useState(false);
 
   const allDone = testedPagination && emptyGood && testedTabs && testedLinear;
@@ -34,10 +35,14 @@ export const UxLab3ContentNavProgress: React.FC<UxLabProps> = ({ isCompleted, on
   }, [allDone, isCompleted, onComplete]);
 
   useEffect(() => {
+    if (progressMode === 'fake-gif') {
+      const iv = setInterval(() => setFakePct((v) => (v >= 95 ? 10 : v + 25)), 500);
+      return () => clearInterval(iv);
+    }
     if (pct >= 100 || pct === 0) return;
     const t = setTimeout(() => setPct((v) => Math.min(100, v + 20)), 350);
     return () => clearTimeout(t);
-  }, [pct]);
+  }, [pct, progressMode]);
 
   const reset = () => {
     setListMode('infinite');
@@ -227,13 +232,13 @@ export const UxLab3ContentNavProgress: React.FC<UxLabProps> = ({ isCompleted, on
           </div>
         </div>
 
-        {/* 4. Progress Bar % vs Spinner (#61-#63) */}
+        {/* 4. Progress Bar % vs Spinner vs Fake GIF (#61-#63) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              4. Linear Progress % (#61–#62) vs. Spinner (#63)
+              4. Linear Progress % (#61–#62) vs. Fake GIF vs. Spinner (#63)
             </h3>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -245,6 +250,15 @@ export const UxLab3ContentNavProgress: React.FC<UxLabProps> = ({ isCompleted, on
                 }`}
               >
                 Spinner
+              </button>
+              <button
+                type="button"
+                onClick={() => setProgressMode('fake-gif')}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  progressMode === 'fake-gif' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+                }`}
+              >
+                Fake GIF (Lặp về 0)
               </button>
               <button
                 type="button"
@@ -267,6 +281,19 @@ export const UxLab3ContentNavProgress: React.FC<UxLabProps> = ({ isCompleted, on
               <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
                 <Loader2 className="h-5 w-5 animate-spin text-rose-500" />
                 <span>Đang tải file 25MB... (Không biết còn bao lâu, dễ tưởng bị treo!)</span>
+              </div>
+            ) : progressMode === 'fake-gif' ? (
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-bold text-amber-700 dark:text-amber-300">
+                  <span>❌ Thanh GIF giả lặp vô tận (chạy tới 95% rồi tụt về 10%!)</span>
+                  <span className="font-mono">{fakePct}%</span>
+                </div>
+                <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div className="h-full rounded-full bg-amber-500 transition-all duration-300" style={{ width: `${fakePct}%` }} />
+                </div>
+                <p className="text-[11px] text-rose-600">
+                  Cảnh báo Will Grant (#61): Không bao giờ lừa người dùng bằng thanh tiến độ giả tụt lùi — mất niềm tin ngay lập tức!
+                </p>
               </div>
             ) : (
               <div className="space-y-2">

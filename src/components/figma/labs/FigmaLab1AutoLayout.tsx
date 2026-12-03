@@ -20,8 +20,11 @@ type AlignPos =
 
 export const FigmaLab1AutoLayout: React.FC<FigmaLabProps> = ({ isCompleted, onComplete }) => {
   const [direction, setDirection] = useState<'row' | 'column'>('row');
-  const [paddingX, setPaddingX] = useState(16);
-  const [paddingY, setPaddingY] = useState(16);
+  const [indepPadding, setIndepPadding] = useState(false);
+  const [padTop, setPadTop] = useState(16);
+  const [padRight, setPadRight] = useState(16);
+  const [padBottom, setPadBottom] = useState(16);
+  const [padLeft, setPadLeft] = useState(16);
   const [gap, setGap] = useState(12);
   const [align, setAlign] = useState<AlignPos>('center-left');
   const [childResize, setChildResize] = useState<ResizeMode>('hug');
@@ -46,15 +49,21 @@ export const FigmaLab1AutoLayout: React.FC<FigmaLabProps> = ({ isCompleted, onCo
   };
 
   const flexAlign = mapAlign(align, direction);
+  const paddingCss = indepPadding
+    ? `${padTop}px ${padRight}px ${padBottom}px ${padLeft}px`
+    : `${padTop}px ${padLeft}px`;
 
-  const cssSnippet = `display: flex;\nflex-direction: ${direction};\ngap: ${gap}px;\npadding: ${paddingY}px ${paddingX}px;\njustify-content: ${flexAlign.justifyContent};\nalign-items: ${flexAlign.alignItems};\n/* Child resizing: ${
+  const cssSnippet = `display: flex;\nflex-direction: ${direction};\ngap: ${gap}px;\npadding: ${paddingCss};\njustify-content: ${flexAlign.justifyContent};\nalign-items: ${flexAlign.alignItems};\n/* Child resizing: ${
     childResize === 'fill' ? 'flex: 1 1 0%' : childResize === 'fixed' ? 'width: 110px' : 'width: fit-content'
   } */`;
 
   const reset = () => {
     setDirection('row');
-    setPaddingX(16);
-    setPaddingY(16);
+    setIndepPadding(false);
+    setPadTop(16);
+    setPadRight(16);
+    setPadBottom(16);
+    setPadLeft(16);
     setGap(12);
     setAlign('center-left');
     setChildResize('hug');
@@ -139,38 +148,88 @@ export const FigmaLab1AutoLayout: React.FC<FigmaLabProps> = ({ isCompleted, onCo
               />
             </label>
 
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block">
-                <div className="flex justify-between font-semibold mb-1">
-                  <span>Padding X</span>
-                  <span className="font-mono">{paddingX}px</span>
-                </div>
-                <input
-                  type="range"
-                  min={4}
-                  max={36}
-                  step={4}
-                  value={paddingX}
-                  onChange={(e) => setPaddingX(Number(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-semibold mb-1">
-                  <span>Padding Y</span>
-                  <span className="font-mono">{paddingY}px</span>
-                </div>
-                <input
-                  type="range"
-                  min={4}
-                  max={36}
-                  step={4}
-                  value={paddingY}
-                  onChange={(e) => setPaddingY(Number(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </label>
+            <div className="flex items-center justify-between pt-1">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Padding</span>
+              <button
+                type="button"
+                onClick={() => setIndepPadding((v) => !v)}
+                className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                  indepPadding ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {indepPadding ? '4 cạnh độc lập (T/R/B/L)' : '2 trục (X / Y)'}
+              </button>
             </div>
+
+            {!indepPadding ? (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <div className="flex justify-between font-semibold mb-1">
+                    <span>Padding X</span>
+                    <span className="font-mono">{padLeft}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={4}
+                    max={36}
+                    step={4}
+                    value={padLeft}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setPadLeft(v);
+                      setPadRight(v);
+                    }}
+                    className="w-full accent-indigo-600"
+                  />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between font-semibold mb-1">
+                    <span>Padding Y</span>
+                    <span className="font-mono">{padTop}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={4}
+                    max={36}
+                    step={4}
+                    value={padTop}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setPadTop(v);
+                      setPadBottom(v);
+                    }}
+                    className="w-full accent-indigo-600"
+                  />
+                </label>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                {(
+                  [
+                    ['Top', padTop, setPadTop],
+                    ['Right', padRight, setPadRight],
+                    ['Bottom', padBottom, setPadBottom],
+                    ['Left', padLeft, setPadLeft],
+                  ] as const
+                ).map(([lbl, val, setter]) => (
+                  <label key={lbl} className="block">
+                    <div className="flex justify-between font-semibold mb-0.5 text-[11px]">
+                      <span>{lbl}</span>
+                      <span className="font-mono">{val}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={40}
+                      step={4}
+                      value={val}
+                      onChange={(e) => setter(Number(e.target.value))}
+                      className="w-full accent-indigo-600"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* 9-Point Alignment */}
@@ -236,7 +295,7 @@ export const FigmaLab1AutoLayout: React.FC<FigmaLabProps> = ({ isCompleted, onCo
                 display: 'flex',
                 flexDirection: direction,
                 gap: `${gap}px`,
-                padding: `${paddingY}px ${paddingX}px`,
+                padding: paddingCss,
                 justifyContent: flexAlign.justifyContent,
                 alignItems: flexAlign.alignItems,
               }}

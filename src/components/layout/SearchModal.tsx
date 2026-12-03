@@ -82,7 +82,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
           badge: '101 UX',
           title: `${p.code}: ${p.englishTitle} — ${p.vietnameseTitle}`,
           subtitle: p.rule,
-          hash: `#/ux101/group/${p.groupId}`,
+          hash: `#/ux101/group/${p.groupId}/${p.id}`,
         });
       }
     }

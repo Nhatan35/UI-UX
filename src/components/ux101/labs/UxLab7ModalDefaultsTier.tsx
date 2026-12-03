@@ -11,17 +11,21 @@ type Tier = 'obvious' | 'easy' | 'possible';
 
 const FEATURES: { id: string; label: string; correct: Tier; reason: string }[] = [
   { id: 'ft1', label: 'Nút chụp ảnh (iOS Camera)', correct: 'obvious', reason: 'Hành động cốt lõi 100% người dùng cần ngay khi mở app.' },
-  { id: 'ft2', label: 'Tạo sự kiện mới (Calendar)', correct: 'obvious', reason: 'Mục đích chính của ứng dụng lịch.' },
-  { id: 'ft3', label: 'Chuyển chế độ Chân dung / Video', correct: 'easy', reason: 'Tính năng phổ biến dùng thường xuyên, chỉ cần 1 cú vuốt.' },
-  { id: 'ft4', label: 'Đặt lịch lặp lại hàng tuần', correct: 'easy', reason: 'Tùy chọn hay dùng nhưng không cần chiếm chỗ màn hình chính.' },
-  { id: 'ft5', label: 'Chỉnh quay 4K 60fps / Apple ProRAW', correct: 'possible', reason: 'Dành cho người dùng nâng cao, cất gọn trong Settings.' },
-  { id: 'ft6', label: 'Đồng bộ CalDAV & Múi giờ phụ', correct: 'possible', reason: 'Ít dùng (<5% người dùng), không nên gây nhiễu UI chính.' },
+  { id: 'ft2', label: 'Tạo sự kiện mới + (Calendar)', correct: 'obvious', reason: 'Mục đích chính của ứng dụng lịch.' },
+  { id: 'ft3', label: 'Nút chuyển Camera trước/sau (iOS Camera)', correct: 'obvious', reason: 'Hành động thiết yếu ai cũng tìm ngay cạnh nút chụp.' },
+  { id: 'ft4', label: 'Chuyển chế độ Chân dung / Video (iOS Camera)', correct: 'easy', reason: 'Tính năng phổ biến dùng thường xuyên, chỉ cần 1 cú vuốt.' },
+  { id: 'ft5', label: 'Bật/tắt Flash & Hẹn giờ 3s (iOS Camera)', correct: 'easy', reason: 'Hay dùng khi chụp nhóm/thiếu sáng — đặt gọn trên thanh công cụ.' },
+  { id: 'ft6', label: 'Đặt lịch lặp lại hàng tuần (Calendar)', correct: 'easy', reason: 'Tùy chọn hay dùng nhưng không cần chiếm chỗ màn hình chính.' },
+  { id: 'ft7', label: 'Chỉnh quay 4K 60fps / Apple ProRAW (iOS Camera)', correct: 'possible', reason: 'Dành cho người dùng nâng cao, cất gọn trong Settings.' },
+  { id: 'ft8', label: 'Đồng bộ CalDAV & Múi giờ phụ (Calendar)', correct: 'possible', reason: 'Ít dùng (<5% người dùng), không nên gây nhiễu UI chính.' },
+  { id: 'ft9', label: 'Bật đường lưới bố cục 1/3 & Bảo lưu cài đặt (Camera)', correct: 'possible', reason: 'Thiết lập một lần trong Settings cho người thích nhiếp ảnh.' },
 ];
 
 const MODAL_CASES: { id: string; text: string; shouldUseModal: boolean; explain: string }[] = [
   { id: 'mc1', text: 'Xác nhận xóa vĩnh viễn toàn bộ Workspace & dữ liệu thanh toán', shouldUseModal: true, explain: 'Đúng! Hành động phá hủy không thể hoàn tác cần Modal chặn để bắt người dùng xác nhận chủ đích (#97).' },
   { id: 'mc2', text: 'Thông báo "Bạn đã lưu ghi chú thành công"', shouldUseModal: false, explain: 'Sai nếu dùng Modal! Chỉ cần Toast nhẹ góc màn hình, không cắt ngang dòng làm việc.' },
   { id: 'mc3', text: 'Quảng cáo "Đăng ký nhận bản tin giảm giá 10%" khi vừa vào trang', shouldUseModal: false, explain: 'Kẻ thù của UX (#97): chặn người dùng khi họ chưa kịp xem sản phẩm.' },
+  { id: 'mc4', text: 'Cảnh báo "Bạn có thay đổi chưa lưu — Lưu hay Hủy trước khi đóng trình soạn thảo?"', shouldUseModal: true, explain: 'Đúng! Không thể tiếp tục đóng tab nếu chưa quyết định có giữ dữ liệu hay không (#97).' },
 ];
 
 export const UxLab7ModalDefaultsTier: React.FC<UxLabProps> = ({ isCompleted, onComplete }) => {
@@ -33,7 +37,7 @@ export const UxLab7ModalDefaultsTier: React.FC<UxLabProps> = ({ isCompleted, onC
   const correctModalsCount = MODAL_CASES.filter((m) => modalPicks[m.id] === m.shouldUseModal).length;
   const goodDefault = defaultChoice === 'vietnam';
 
-  const allDone = correctTiersCount >= 5 && correctModalsCount === 3 && goodDefault;
+  const allDone = correctTiersCount >= 7 && correctModalsCount === 4 && goodDefault;
 
   useEffect(() => {
     if (allDone && !isCompleted) onComplete();
@@ -61,8 +65,8 @@ export const UxLab7ModalDefaultsTier: React.FC<UxLabProps> = ({ isCompleted, onC
         'Nếu 85% khách hàng ở Việt Nam, hãy chọn mặc định Quốc gia = Việt Nam (#96) thay vì bắt cuộn qua 195 nước từ chữ A.',
       ]}
       missions={[
-        { id: 'e1', label: 'Phân loại đúng ≥5/6 tính năng vào Obvious / Easy / Possible (#99)', done: correctTiersCount >= 5 },
-        { id: 'e2', label: 'Quyết định đúng 3/3 tình huống dùng Modal (#97)', done: correctModalsCount === 3 },
+        { id: 'e1', label: 'Phân loại đúng ≥7/9 tính năng vào Obvious / Easy / Possible (#99)', done: correctTiersCount >= 7 },
+        { id: 'e2', label: 'Quyết định đúng 4/4 tình huống dùng Modal (#97)', done: correctModalsCount === 4 },
         { id: 'e3', label: 'Chọn cấu hình Smart Default 80/20 hợp lý (#96)', done: goodDefault },
       ]}
     >
@@ -115,7 +119,7 @@ export const UxLab7ModalDefaultsTier: React.FC<UxLabProps> = ({ isCompleted, onC
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              2. Có nên dùng Modal chặn màn hình? (#97) — {correctModalsCount}/3
+              2. Có nên dùng Modal chặn màn hình? (#97) — {correctModalsCount}/4
             </h3>
             {MODAL_CASES.map((m) => {
               const picked = modalPicks[m.id];

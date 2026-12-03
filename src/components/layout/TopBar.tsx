@@ -95,10 +95,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             </div>
             <div className="hidden sm:block">
               <div className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight whitespace-nowrap">
-                UI/UX Interactive Studio
+                UI/UX & Figma Studio
               </div>
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                Theo giáo trình Gunikhan Sonowal
+                3 Giáo Trình • Sonowal • 101 UX • Figma
               </div>
             </div>
           </button>
@@ -112,7 +112,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <span className="flex items-center gap-2 min-w-0 truncate">
             <Search className="h-4 w-4 shrink-0" />
-            <span className="truncate">Tìm bài học, định luật, thuật ngữ...</span>
+            <span className="truncate">Tìm bài học, 101 UX, Figma, thuật ngữ...</span>
           </span>
           <kbd className="hidden md:inline-flex shrink-0 whitespace-nowrap items-center rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-300">
             Ctrl K

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +14,7 @@ import type { FontSizePref, LearningProgressState } from '../../types/curriculum
 
 interface Ux101GroupReaderProps {
   groupId: string;
+  highlightId?: number;
   progress: LearningProgressState;
   fontSize: FontSizePref;
   onNavigate: (hash: string) => void;
@@ -23,12 +24,26 @@ interface Ux101GroupReaderProps {
 
 export const Ux101GroupReader: React.FC<Ux101GroupReaderProps> = ({
   groupId,
+  highlightId,
   progress,
   fontSize,
   onNavigate,
   onToggleMastered,
   onToggleBookmark,
 }) => {
+  useEffect(() => {
+    if (!highlightId) return;
+    const scrollTarget = () => {
+      const el = document.getElementById(`ux-principle-${highlightId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    const raf = requestAnimationFrame(scrollTarget);
+    const t = setTimeout(scrollTarget, 260);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [groupId, highlightId]);
   const groupIdx = UX101_GROUPS.findIndex((g) => g.id === groupId);
   const group = UX101_GROUPS[groupIdx >= 0 ? groupIdx : 0];
   const prevGroup = groupIdx > 0 ? UX101_GROUPS[groupIdx - 1] : null;
@@ -93,12 +108,16 @@ export const Ux101GroupReader: React.FC<Ux101GroupReaderProps> = ({
         {principles.map((p) => {
           const mastered = progress.ux101MasteredIds.includes(p.id);
           const bookmarked = progress.ux101BookmarkedIds.includes(p.id);
+          const isHighlighted = highlightId === p.id;
 
           return (
             <article
               key={p.id}
+              id={`ux-principle-${p.id}`}
               className={`rounded-2xl border p-5 sm:p-6 transition-all bg-white dark:bg-slate-900 ${
-                mastered
+                isHighlighted
+                  ? 'border-amber-500 ring-2 ring-amber-400/70 shadow-lg'
+                  : mastered
                   ? 'border-emerald-300 dark:border-emerald-800/80'
                   : 'border-slate-200 dark:border-slate-800'
               }`}

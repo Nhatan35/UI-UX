@@ -6,20 +6,21 @@ interface FigmaLabProps {
   onComplete: () => void;
 }
 
-type HConstraint = 'left' | 'right' | 'left-right' | 'center';
+type HConstraint = 'left' | 'right' | 'left-right' | 'center' | 'scale';
 
 export const FigmaLab2ConstraintsGrid: React.FC<FigmaLabProps> = ({ isCompleted, onComplete }) => {
   const [width, setWidth] = useState(520);
   const [showGrid, setShowGrid] = useState(true);
   const [ctaConstraint, setCtaConstraint] = useState<HConstraint>('left');
   const [heroConstraint, setHeroConstraint] = useState<HConstraint>('left');
+  const [fabPinned, setFabPinned] = useState(false);
 
   const [testedResize, setTestedResize] = useState(false);
   const [fixedCtaRight, setFixedCtaRight] = useState(false);
   const [fixedHeroStretch, setFixedHeroStretch] = useState(false);
 
   const cols = width < 440 ? 4 : width < 640 ? 8 : 12;
-  const allDone = testedResize && fixedCtaRight && fixedHeroStretch;
+  const allDone = testedResize && fixedCtaRight && fixedHeroStretch && fabPinned;
 
   useEffect(() => {
     if (allDone && !isCompleted) onComplete();
@@ -30,6 +31,7 @@ export const FigmaLab2ConstraintsGrid: React.FC<FigmaLabProps> = ({ isCompleted,
     setShowGrid(true);
     setCtaConstraint('left');
     setHeroConstraint('left');
+    setFabPinned(false);
     setTestedResize(false);
     setFixedCtaRight(false);
     setFixedHeroStretch(false);
@@ -53,7 +55,8 @@ export const FigmaLab2ConstraintsGrid: React.FC<FigmaLabProps> = ({ isCompleted,
       missions={[
         { id: 'cg1', label: 'Kéo thay đổi kích thước Frame (Mobile ↔ Desktop)', done: testedResize },
         { id: 'cg2', label: 'Gắn nút CTA trên Navbar thành Constraint = Right', done: fixedCtaRight },
-        { id: 'cg3', label: 'Gắn Hero Card thành Constraint = Left & Right (co giãn)', done: fixedHeroStretch },
+        { id: 'cg3', label: 'Gắn Hero Card thành Left & Right hoặc Scale', done: fixedHeroStretch },
+        { id: 'cg4', label: 'Neo nút nổi FAB xuống góc Right + Bottom', done: fabPinned },
       ]}
     >
       <div className="space-y-5">
@@ -126,21 +129,31 @@ export const FigmaLab2ConstraintsGrid: React.FC<FigmaLabProps> = ({ isCompleted,
 
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-              Constraint của Hero Card
+              Constraint Hero Card & Nút FAB
             </label>
             <select
               value={heroConstraint}
               onChange={(e) => {
                 const v = e.target.value as HConstraint;
                 setHeroConstraint(v);
-                if (v === 'left-right') setFixedHeroStretch(true);
+                if (v === 'left-right' || v === 'scale') setFixedHeroStretch(true);
               }}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold"
             >
               <option value="left">Left (Cố định 240px — để trống bên phải)</option>
               <option value="left-right">Left & Right (Tự co giãn lấp đầy ✅)</option>
+              <option value="scale">Scale (Co giãn theo tỷ lệ % — 65% ✅)</option>
               <option value="center">Center (Giữ nguyên 240px ở giữa)</option>
             </select>
+            <label className="flex items-center gap-2 pt-1 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={fabPinned}
+                onChange={() => setFabPinned((v) => !v)}
+                className="accent-emerald-600"
+              />
+              Neo nút nổi FAB = Right + Bottom (thay vì Left + Top)
+            </label>
           </div>
         </div>
 
@@ -182,24 +195,35 @@ export const FigmaLab2ConstraintsGrid: React.FC<FigmaLabProps> = ({ isCompleted,
               </button>
             </div>
 
-            {/* Hero Card */}
+            {/* Hero Card & FAB */}
             <div className="relative p-4 h-48">
               <div
                 className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 p-4 text-white shadow-md transition-all"
                 style={
                   heroConstraint === 'left-right'
                     ? { width: '100%' }
+                    : heroConstraint === 'scale'
+                    ? { width: '68%' }
                     : heroConstraint === 'center'
                     ? { width: '240px', margin: '0 auto' }
                     : { width: '240px' }
                 }
               >
-                <div className="text-xs font-extrabold">Hero Banner Card</div>
+                <div className="text-xs font-extrabold">Hero Banner Card ({heroConstraint})</div>
                 <p className="mt-1 text-[11px] text-indigo-100">
-                  {heroConstraint === 'left-right'
+                  {heroConstraint === 'left-right' || heroConstraint === 'scale'
                     ? '✅ Tự động giãn rộng/thu gọn đẹp mắt theo mọi màn hình!'
                     : '⚠️ Bị cứng 240px — lãng phí khoảng trống khi mở rộng!'}
                 </p>
+              </div>
+
+              {/* Floating Action Button (FAB) */}
+              <div
+                className="absolute flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-white font-black shadow-lg transition-all text-base"
+                title={fabPinned ? 'FAB: Right + Bottom' : 'FAB: Left + Top'}
+                style={fabPinned ? { right: '16px', bottom: '12px' } : { left: '16px', top: '120px' }}
+              >
+                +
               </div>
             </div>
           </div>

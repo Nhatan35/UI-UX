@@ -594,7 +594,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={navItemClass(route.view === 'glossary')}
             >
               <BookA className="h-4 w-4 shrink-0 text-sky-500" />
-              <span>Từ điển Thuật ngữ (83)</span>
+              <span>Từ điển Thuật ngữ (93)</span>
             </button>
             <button
               type="button"

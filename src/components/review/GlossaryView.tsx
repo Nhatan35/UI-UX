@@ -8,10 +8,11 @@ interface GlossaryViewProps {
 
 export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
   const [query, setQuery] = useState('');
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'sonowal' | 'figma'>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'sonowal' | 'ux101' | 'figma'>('all');
   const [chapterFilter, setChapterFilter] = useState(0);
 
   const sonowalCount = GLOSSARY_ITEMS.filter((g) => (g.source ?? 'sonowal') === 'sonowal').length;
+  const ux101Count = GLOSSARY_ITEMS.filter((g) => g.source === 'ux101').length;
   const figmaCount = GLOSSARY_ITEMS.filter((g) => g.source === 'figma').length;
 
   const filtered = useMemo(() => {
@@ -29,19 +30,20 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-          Từ Điển Thuật Ngữ UI/UX & Figma ({GLOSSARY_ITEMS.length} thuật ngữ)
+          Từ Điển Thuật Ngữ 3 Giáo Trình ({GLOSSARY_ITEMS.length} thuật ngữ)
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Tổng hợp {sonowalCount} thuật ngữ nền tảng UI/UX (Sonowal) + {figmaCount} thuật ngữ thiết kế sản phẩm chuẩn Figma Glossary (pp. 186–189).
+          Tổng hợp {sonowalCount} thuật ngữ Sonowal + {ux101Count} thuật ngữ đặc trưng 101 UX (Will Grant) + {figmaCount} thuật ngữ chuẩn Figma Glossary (pp. 186–189).
         </p>
       </div>
 
-      {/* Source Tabs */}
+      {/* 3-Track Source Tabs */}
       <div className="flex flex-wrap gap-2">
         {(
           [
             ['all', `Tất cả (${GLOSSARY_ITEMS.length})`],
-            ['sonowal', `Track 1: Nền tảng UI/UX (${sonowalCount})`],
+            ['sonowal', `Track 1: Sonowal (${sonowalCount})`],
+            ['ux101', `Track 2: 101 UX (${ux101Count})`],
             ['figma', `Track 3: Figma Glossary (${figmaCount})`],
           ] as const
         ).map(([key, label]) => (
@@ -56,6 +58,8 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
               sourceFilter === key
                 ? key === 'figma'
                   ? 'bg-emerald-600 text-white'
+                  : key === 'ux101'
+                  ? 'bg-amber-600 text-white'
                   : 'bg-indigo-600 text-white'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
@@ -72,7 +76,7 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Lọc thuật ngữ (VD: Auto Layout, Component Set, Boolean, Gestalt, WCAG, Token...)"
+            placeholder="Lọc thuật ngữ (VD: Auto Layout, Ohnosecond, Skeleton, Gestalt, WCAG, Boolean...)"
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white"
           />
         </div>
@@ -96,6 +100,7 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
       <div className="grid gap-4 md:grid-cols-2">
         {filtered.map((item) => {
           const isFigma = item.source === 'figma';
+          const isUx101 = item.source === 'ux101';
           return (
             <div
               key={item.id}
@@ -107,7 +112,11 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
                     <h2 className="text-base font-bold text-slate-900 dark:text-white">{item.term}</h2>
                     <div
                       className={`text-xs font-semibold ${
-                        isFigma ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'
+                        isFigma
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : isUx101
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-indigo-600 dark:text-indigo-400'
                       }`}
                     >
                       {item.vietnamese}
@@ -117,10 +126,16 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
                     className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
                       isFigma
                         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                        : isUx101
+                        ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                     }`}
                   >
-                    {isFigma ? `Figma Ch.${item.chapterId}` : `Sonowal Ch.${item.chapterId}`}
+                    {isFigma
+                      ? `Figma Ch.${item.chapterId}`
+                      : isUx101
+                      ? '101 UX'
+                      : `Sonowal Ch.${item.chapterId}`}
                   </span>
                 </div>
                 <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -134,10 +149,20 @@ export const GlossaryView: React.FC<GlossaryViewProps> = ({ onNavigate }) => {
                 type="button"
                 onClick={() => onNavigate(item.targetHash)}
                 className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold hover:underline self-start ${
-                  isFigma ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'
+                  isFigma
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : isUx101
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-indigo-600 dark:text-indigo-400'
                 }`}
               >
-                <span>{isFigma ? 'Mở bài / Simulator Figma' : 'Đọc chi tiết trong bài học'}</span>
+                <span>
+                  {isFigma
+                    ? 'Mở bài / Simulator Figma'
+                    : isUx101
+                    ? 'Mở nguyên tắc trong 101 UX'
+                    : 'Đọc chi tiết trong bài học'}
+                </span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>

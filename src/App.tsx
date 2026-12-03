@@ -426,6 +426,7 @@ export const App: React.FC = () => {
               {route.view === 'ux101-group' && (
                 <Ux101GroupReader
                   groupId={route.groupId}
+                  highlightId={route.highlightId}
                   progress={progress}
                   fontSize={progress.preferences.fontSize}
                   onNavigate={navigate}

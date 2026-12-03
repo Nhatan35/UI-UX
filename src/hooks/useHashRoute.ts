@@ -117,8 +117,11 @@ export function useHashRoute() {
 
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(parseHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const next = parseHash(window.location.hash);
+      setRoute(next);
+      if (!(next.view === 'ux101-group' && next.highlightId)) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);

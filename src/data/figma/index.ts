@@ -63,9 +63,9 @@ export const FIGMA_LABS: FigmaLabMeta[] = [
 export const FIGMA_PARTS = [
   { partNumber: 1, title: 'Part 1: Welcome to Figma', chapters: [1, 2, 3] },
   { partNumber: 2, title: 'Part 2: Core Design Skills', chapters: [4, 5, 6, 7] },
-  { partNumber: 3, title: 'Part 3: Layouts & Components', chapters: [8, 9, 10] },
-  { partNumber: 4, title: 'Part 4: Interactive Prototyping', chapters: [11, 12] },
-  { partNumber: 5, title: 'Part 5: Collaboration & Handoff', chapters: [13, 14] },
+  { partNumber: 3, title: 'Part 3: Design Thinking in Figma', chapters: [8, 9, 10] },
+  { partNumber: 4, title: 'Part 4: Bringing Designs to Life', chapters: [11, 12] },
+  { partNumber: 5, title: 'Part 5: Collaboration and Handoff', chapters: [13, 14] },
   { partNumber: 6, title: 'Part 6: Real-World Projects', chapters: [15, 16, 17, 18] },
-  { partNumber: 7, title: 'Part 7: Next Steps & Mastery', chapters: [19, 20] },
+  { partNumber: 7, title: 'Part 7: Growing as a Designer', chapters: [19, 20] },
 ];

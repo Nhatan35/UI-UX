@@ -8,7 +8,8 @@ interface FigmaLabProps {
 }
 
 export const FigmaLab6MotionSmartAnimate: React.FC<FigmaLabProps> = ({ isCompleted, onComplete }) => {
-  // Part 1: Transition & Easing Playground (Ch.11.4)
+  // Part 1: Transition, Easing & Duration Playground (Ch.11.4)
+  const [transitionType, setTransitionType] = useState<'instant' | 'dissolve' | 'move-in' | 'slide-in'>('move-in');
   const [easing, setEasing] = useState<'linear' | 'ease-in' | 'ease-out' | 'ease-in-out'>('ease-out');
   const [duration, setDuration] = useState(300);
   const [moved, setMoved] = useState(false);
@@ -33,6 +34,7 @@ export const FigmaLab6MotionSmartAnimate: React.FC<FigmaLabProps> = ({ isComplet
   };
 
   const reset = () => {
+    setTransitionType('move-in');
     setEasing('ease-out');
     setDuration(300);
     setMoved(false);
@@ -42,6 +44,8 @@ export const FigmaLab6MotionSmartAnimate: React.FC<FigmaLabProps> = ({ isComplet
     setTestedMatch(false);
     setTestedMismatch(false);
   };
+
+  const effectiveMs = transitionType === 'instant' ? 0 : duration;
 
   return (
     <LabShell
@@ -64,25 +68,51 @@ export const FigmaLab6MotionSmartAnimate: React.FC<FigmaLabProps> = ({ isComplet
       ]}
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Part 1: Easing & Duration */}
+        {/* Part 1: Transitions, Easing & Duration */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            1. Easing Curves & Duration (Ch.11.4)
+            1. Transitions, Easing Curves & Duration (Ch.11.4)
           </h3>
 
-          <div className="flex flex-wrap gap-1.5 text-xs">
-            {(['linear', 'ease-in', 'ease-out', 'ease-in-out'] as const).map((ez) => (
-              <button
-                key={ez}
-                type="button"
-                onClick={() => setEasing(ez)}
-                className={`rounded-lg px-2.5 py-1.5 font-bold ${
-                  easing === ez ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
-                }`}
-              >
-                {ez}
-              </button>
-            ))}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="font-semibold text-slate-500">Transition:</span>
+              {(
+                [
+                  ['instant', 'Instant'],
+                  ['dissolve', 'Dissolve'],
+                  ['move-in', 'Move In'],
+                  ['slide-in', 'Slide In'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTransitionType(id)}
+                  className={`rounded-lg px-2.5 py-1 font-bold ${
+                    transitionType === id ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="font-semibold text-slate-500">Easing:</span>
+              {(['linear', 'ease-in', 'ease-out', 'ease-in-out'] as const).map((ez) => (
+                <button
+                  key={ez}
+                  type="button"
+                  onClick={() => setEasing(ez)}
+                  className={`rounded-lg px-2.5 py-1 font-bold ${
+                    easing === ez ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+                  }`}
+                >
+                  {ez}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
@@ -101,17 +131,39 @@ export const FigmaLab6MotionSmartAnimate: React.FC<FigmaLabProps> = ({ isComplet
             ))}
           </div>
 
-          <div className="rounded-xl bg-slate-100 dark:bg-slate-950 p-4 overflow-hidden">
+          <div className="relative h-24 rounded-xl bg-slate-100 dark:bg-slate-950 p-3 overflow-hidden">
+            {/* Screen A (pushed slightly left on Slide In) */}
             <div
-              className="h-12 w-24 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shadow-md"
+              className="absolute inset-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center text-xs font-bold text-slate-500"
               style={{
-                transform: moved ? 'translateX(170px)' : 'translateX(0px)',
-                transitionProperty: 'transform',
-                transitionDuration: `${duration}ms`,
-                transitionTimingFunction: easing,
+                transform: moved && transitionType === 'slide-in' ? 'translateX(-30%)' : 'translateX(0)',
+                opacity: moved && transitionType === 'dissolve' ? 0 : 1,
+                transition: `all ${effectiveMs}ms ${easing}`,
               }}
             >
-              UI Modal
+              Màn hình A (Home)
+            </div>
+            {/* Screen B (incoming) */}
+            <div
+              className="absolute inset-3 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shadow-md"
+              style={{
+                transform:
+                  transitionType === 'move-in' || transitionType === 'slide-in'
+                    ? moved
+                      ? 'translateX(0%)'
+                      : 'translateX(108%)'
+                    : 'translateX(0%)',
+                opacity:
+                  transitionType === 'dissolve' || transitionType === 'instant'
+                    ? moved
+                      ? 1
+                      : 0
+                    : 1,
+                pointerEvents: moved ? 'auto' : 'none',
+                transition: `all ${effectiveMs}ms ${easing}`,
+              }}
+            >
+              Màn hình B ({transitionType} • {easing} • {effectiveMs}ms)
             </div>
           </div>
 
@@ -123,7 +175,7 @@ export const FigmaLab6MotionSmartAnimate: React.FC<FigmaLabProps> = ({ isComplet
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
           >
-            <Play className="h-3.5 w-3.5" /> Chạy chuyển động ({easing} • {duration}ms)
+            <Play className="h-3.5 w-3.5" /> Chuyển cảnh A ↔ B ({transitionType} • {effectiveMs}ms)
           </button>
 
           <p className="text-[11px] text-slate-500">

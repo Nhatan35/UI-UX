@@ -173,7 +173,7 @@ export const Ux101Overview: React.FC<Ux101OverviewProps> = ({
                   >
                     <button
                       type="button"
-                      onClick={() => onNavigate(`#/ux101/group/${p.groupId}`)}
+                      onClick={() => onNavigate(`#/ux101/group/${p.groupId}/${p.id}`)}
                       className="text-left flex-1 min-w-0"
                     >
                       <div className="flex items-center gap-2 flex-wrap">

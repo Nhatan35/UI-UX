@@ -84,15 +84,15 @@ export const UxLab2ControlsTorture: React.FC<UxLabProps> = ({ isCompleted, onCom
         `# UX Lab 2 Controls Benchmark\n- Slider to 86: ${sliderMs ? `${sliderMs}ms` : 'Chưa xong'}\n- Numeric input to 86: ${numMs ? `${numMs}ms` : 'Chưa xong'}\n- Dead clicks experienced: ${deadClicks}\n- Undo Toast tested: ${undidOnce}\n`
       }
       hints={[
-        'Thử kéo Slider chạm đúng số 86 rồi gõ "86" vào ô Numeric Input — bạn sẽ thấy sự chênh lệch tốc độ rõ rệt (#18).',
-        'Thử click vào vùng màu của nút Bad UX bên trái để cảm nhận lỗi chỉ thẻ <a> chữ mới bấm được (#17), rồi bấm nút Full Button bên phải.',
-        'Bấm Xóa 1 email quan trọng rồi bấm "Hoàn tác (Undo)" trong thanh Toast để cứu khoảnh khắc "ohnosecond" (#19).',
+        'Thử kéo Slider chạm đúng số 86 rồi gõ "86" vào ô Numeric Input — bạn sẽ thấy sự chênh lệch tốc độ rõ rệt (#18–#19).',
+        'Thử click vào vùng màu của nút Bad UX bên trái để cảm nhận lỗi chỉ thẻ <a> chữ mới bấm được (#15), rồi bấm nút Full Button bên phải.',
+        'Bấm Xóa 1 email quan trọng rồi bấm "Hoàn tác (Undo)" trong thanh Toast để cứu khoảnh khắc "ohnosecond" (#21).',
       ]}
       missions={[
-        { id: 'c1', label: 'Chọn chính xác số 86 (Slider hoặc Ô nhập số #18)', done: hitExact86 },
-        { id: 'c2', label: 'So sánh Dead-Click vs. Full Button (#17)', done: fullButtonClicked },
-        { id: 'c3', label: 'Xóa mục & bấm Hoàn tác bằng Undo Toast (#19)', done: undidOnce },
-        { id: 'c4', label: 'Chuyển Dropdown 3 mục sang Segmented Control (#16)', done: switchedSegmented },
+        { id: 'c1', label: 'Chọn chính xác số 86 (Slider hoặc Ô nhập số #18–#19)', done: hitExact86 },
+        { id: 'c2', label: 'So sánh Dead-Click vs. Full Button (#15)', done: fullButtonClicked },
+        { id: 'c3', label: 'Xóa mục & bấm Hoàn tác bằng Undo Toast (#21)', done: undidOnce },
+        { id: 'c4', label: 'Chuyển Dropdown 3 mục sang Segmented Control (#20)', done: switchedSegmented },
       ]}
     >
       <div className="grid gap-6 lg:grid-cols-2">
@@ -146,10 +146,10 @@ export const UxLab2ControlsTorture: React.FC<UxLabProps> = ({ isCompleted, onCom
           </div>
         </div>
 
-        {/* 2. Dead-Click vs Full Clickable Button (#17) */}
+        {/* 2. Dead-Click vs Full Clickable Button (#15) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            2. Toàn bộ nút phải bấm được (#17) & Dấu ba chấm (#12)
+            2. Toàn bộ nút phải bấm được (#15) & Dấu ba chấm (#12)
           </h3>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -191,10 +191,10 @@ export const UxLab2ControlsTorture: React.FC<UxLabProps> = ({ isCompleted, onCom
           </div>
         </div>
 
-        {/* 3. Ohnosecond Undo Toast (#19) */}
+        {/* 3. Ohnosecond Undo Toast (#21) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            3. Cứu khoảnh khắc "Ohnosecond" bằng Undo (#19)
+            3. Cứu khoảnh khắc "Ohnosecond" bằng Undo (#21)
           </h3>
           <p className="text-xs text-slate-500">
             Thay vì hiện popup hỏi "Bạn có chắc muốn xóa không?" gây mỏi tay, hãy cho xóa tức thì kèm thanh Undo (như Gmail).
@@ -239,11 +239,11 @@ export const UxLab2ControlsTorture: React.FC<UxLabProps> = ({ isCompleted, onCom
           )}
         </div>
 
-        {/* 4. Dropdown vs Segmented Control (#16) */}
+        {/* 4. Dropdown vs Segmented Control (#20) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              4. Giảm thao tác ẩn: Dropdown vs. Segmented (#16)
+              4. Giảm thao tác ẩn: Dropdown vs. Segmented (#20)
             </h3>
             <button
               type="button"

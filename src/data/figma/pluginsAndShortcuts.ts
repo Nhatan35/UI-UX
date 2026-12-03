@@ -42,4 +42,6 @@ export const ALL_FIGMA_SHORTCUTS: (FigmaShortcut & { id: string; keyCode: string
   { id: 'sc-mask', action: 'Use as Mask (Tạo mặt nạ hình ảnh)', mac: 'Cmd + Option + M', win: 'Ctrl + Alt + M', keyCode: 'm', requireMod: true, requireAlt: true },
   { id: 'sc-grid', action: 'Toggle Layout Grids (Ẩn/hiện lưới)', mac: 'Cmd + Shift + 4', win: 'Ctrl + Shift + 4', keyCode: '4', requireMod: true, requireShift: true },
   { id: 'sc-image', action: 'Place Image (Chèn nhiều ảnh)', mac: 'Shift + Cmd + K', win: 'Shift + Ctrl + K', keyCode: 'k', requireMod: true, requireShift: true },
+  { id: 'sc-scale', action: 'Scale Tool (Co giãn giữ nguyên tỷ lệ chữ/nét)', mac: 'K', win: 'K', keyCode: 'k' },
+  { id: 'sc-zoomsel', action: 'Zoom to Selection (Phóng sát vùng đang chọn)', mac: 'Shift + 2', win: 'Shift + 2', keyCode: '2', requireShift: true },
 ];

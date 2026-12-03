@@ -51,7 +51,7 @@ const FINIO_INSPECT_ITEMS: InspectTarget[] = [
     colorHex: '#2ECC71',
     colorRgb: 'rgb(46, 204, 113)',
     css: 'display: flex; align-items: center; justify-content: space-between; height: 64px;',
-    exportTip: 'Avatar/Ảnh chụp xuất PNG @2x/@3x hoặc WebP.',
+    exportTip: 'Khung hàng & chữ code bằng CSS Flexbox; icon danh mục xuất SVG (nếu có avatar ảnh chụp mới xuất PNG @2x/@3x hoặc WebP).',
   },
 ];
 
@@ -139,7 +139,7 @@ export const FigmaLab7ShortcutAndInspect: React.FC<FigmaLab7Props> = ({
   return (
     <LabShell
       title="Figma Lab 7: Live Shortcut Trainer & Dev Handoff Inspect Mode"
-      subtitle="Chapter 3, 14 & 15: Luyện phản xạ bàn phím thật với 14 phím tắt cốt lõi (Mac/Windows) và thực hành đọc thông số Dev Mode (W/H, 8pt spacing, HEX/RGB, CSS, SVG vs. PNG@2x) trên Finio."
+      subtitle="Chapter 3, 14 & 15: Luyện phản xạ bàn phím thật với 16 phím tắt cốt lõi (Mac/Windows) và thực hành đọc thông số Dev Mode (W/H, 8pt spacing, HEX/RGB, CSS, SVG vs. PNG@2x) trên Finio."
       isCompleted={isCompleted}
       onReset={reset}
       exportFilename="figma-lab7-handoff.md"
@@ -160,7 +160,7 @@ export const FigmaLab7ShortcutAndInspect: React.FC<FigmaLab7Props> = ({
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-              <Keyboard className="h-4 w-4 text-emerald-600" /> 1. Figma Shortcut Trainer (14 phím)
+              <Keyboard className="h-4 w-4 text-emerald-600" /> 1. Figma Shortcut Trainer (16 phím)
             </div>
             <div className="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
               <button

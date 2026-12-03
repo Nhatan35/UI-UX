@@ -44,7 +44,7 @@ export const FigmaOverview: React.FC<FigmaOverviewProps> = ({ progress, onNaviga
               Figma Mastery Studio — Làm Chủ Auto Layout, Variants, Variables & Handoff
             </h1>
             <p className="text-sm sm:text-base text-emerald-50/95 leading-relaxed">
-              Thực hành trực tiếp các khái niệm khó nhất của Figma ngay trên trình duyệt bằng 7 Live Simulators, luyện phản xạ 14 phím tắt thật và hoàn thiện 4 dự án Portfolio chuẩn thiết kế sản phẩm (Finio, Focusly, Orbit UI, Serene).
+              Thực hành trực tiếp các khái niệm khó nhất của Figma ngay trên trình duyệt bằng 7 Live Simulators, luyện phản xạ 16 phím tắt thật và hoàn thiện 4 dự án Portfolio chuẩn thiết kế sản phẩm (Finio, Focusly, Orbit UI, Serene).
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
