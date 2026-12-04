@@ -114,12 +114,12 @@ export const Ux101GroupReader: React.FC<Ux101GroupReaderProps> = ({
             <article
               key={p.id}
               id={`ux-principle-${p.id}`}
-              className={`rounded-2xl border p-5 sm:p-6 transition-all bg-white dark:bg-slate-900 ${
+              className={`studio-card rounded-2xl p-6 sm:p-7 transition-all ${
                 isHighlighted
                   ? 'border-amber-500 ring-2 ring-amber-400/70 shadow-lg'
                   : mastered
-                  ? 'border-emerald-300 dark:border-emerald-800/80'
-                  : 'border-slate-200 dark:border-slate-800'
+                  ? 'border-emerald-300/90 dark:border-emerald-800/80'
+                  : ''
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">

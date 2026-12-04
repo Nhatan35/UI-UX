@@ -8,11 +8,13 @@ import type {
   TrackId,
 } from '../types/curriculum';
 
+const STORAGE_KEY_V4 = 'uiux_studio_progress_v4';
+const STORAGE_KEY_V3 = 'uiux_studio_progress_v3';
 const STORAGE_KEY_V2 = 'uiux_studio_progress_v2';
 const STORAGE_KEY_V1 = 'uiux_studio_progress_v1';
 
 export const DEFAULT_PROGRESS: LearningProgressState = {
-  schemaVersion: 2,
+  schemaVersion: 4,
   activeTrack: 'foundation',
   selectedPath: null,
   lastVisitedHash: '#/chapter/1/lesson/1.1',
@@ -31,6 +33,18 @@ export const DEFAULT_PROGRESS: LearningProgressState = {
   figmaCompletedLabs: [],
   figmaProjectSteps: {},
   figmaShortcutBestStreak: 0,
+  dbCompletedChapters: [],
+  dbCompletedLabs: [],
+  dbCaseStudyCompletedStages: [],
+  dbChecklistCheckedIds: [],
+  beCompletedChapters: [],
+  beCompletedLabs: [],
+  beCapstoneCompletedStages: [],
+  beChecklistCheckedIds: [],
+  apiCompletedChapters: [],
+  apiCompletedLabs: [],
+  apiCapstoneCompletedStages: [],
+  apiChecklistCheckedIds: [],
   preferences: {
     theme: 'light',
     fontSize: 'md',
@@ -40,13 +54,19 @@ export const DEFAULT_PROGRESS: LearningProgressState = {
 
 function normalizeState(raw: unknown): LearningProgressState {
   if (!raw || typeof raw !== 'object') return DEFAULT_PROGRESS;
-  const parsed = raw as Partial<LearningProgressState>;
+  const parsed = raw as Omit<Partial<LearningProgressState>, 'schemaVersion'> & {
+    schemaVersion?: number;
+  };
   return {
     ...DEFAULT_PROGRESS,
     ...parsed,
-    schemaVersion: 2,
+    schemaVersion: 4,
     activeTrack:
-      parsed.activeTrack === 'ux101' || parsed.activeTrack === 'figma'
+      parsed.activeTrack === 'ux101' ||
+      parsed.activeTrack === 'figma' ||
+      parsed.activeTrack === 'db' ||
+      parsed.activeTrack === 'backend' ||
+      parsed.activeTrack === 'restapi'
         ? parsed.activeTrack
         : 'foundation',
     preferences: {
@@ -79,14 +99,43 @@ function normalizeState(raw: unknown): LearningProgressState {
         : {},
     figmaShortcutBestStreak:
       typeof parsed.figmaShortcutBestStreak === 'number' ? parsed.figmaShortcutBestStreak : 0,
+    dbCompletedChapters: Array.isArray(parsed.dbCompletedChapters) ? parsed.dbCompletedChapters : [],
+    dbCompletedLabs: Array.isArray(parsed.dbCompletedLabs) ? parsed.dbCompletedLabs : [],
+    dbCaseStudyCompletedStages: Array.isArray(parsed.dbCaseStudyCompletedStages)
+      ? parsed.dbCaseStudyCompletedStages
+      : [],
+    dbChecklistCheckedIds: Array.isArray(parsed.dbChecklistCheckedIds)
+      ? parsed.dbChecklistCheckedIds
+      : [],
+    beCompletedChapters: Array.isArray(parsed.beCompletedChapters) ? parsed.beCompletedChapters : [],
+    beCompletedLabs: Array.isArray(parsed.beCompletedLabs) ? parsed.beCompletedLabs : [],
+    beCapstoneCompletedStages: Array.isArray(parsed.beCapstoneCompletedStages)
+      ? parsed.beCapstoneCompletedStages
+      : [],
+    beChecklistCheckedIds: Array.isArray(parsed.beChecklistCheckedIds)
+      ? parsed.beChecklistCheckedIds
+      : [],
+    apiCompletedChapters: Array.isArray(parsed.apiCompletedChapters)
+      ? parsed.apiCompletedChapters
+      : [],
+    apiCompletedLabs: Array.isArray(parsed.apiCompletedLabs) ? parsed.apiCompletedLabs : [],
+    apiCapstoneCompletedStages: Array.isArray(parsed.apiCapstoneCompletedStages)
+      ? parsed.apiCapstoneCompletedStages
+      : [],
+    apiChecklistCheckedIds: Array.isArray(parsed.apiChecklistCheckedIds)
+      ? parsed.apiChecklistCheckedIds
+      : [],
   };
 }
 
 function loadProgress(): LearningProgressState {
   try {
+    const rawV4 = localStorage.getItem(STORAGE_KEY_V4);
+    if (rawV4) return normalizeState(JSON.parse(rawV4));
+    const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+    if (rawV3) return normalizeState(JSON.parse(rawV3));
     const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
     if (rawV2) return normalizeState(JSON.parse(rawV2));
-    // Auto-migrate from v1 seamlessly
     const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
     if (rawV1) return normalizeState(JSON.parse(rawV1));
     return DEFAULT_PROGRESS;
@@ -100,7 +149,7 @@ export function useLearningProgress() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(progress));
+      localStorage.setItem(STORAGE_KEY_V4, JSON.stringify(progress));
     } catch {
       // Ignore quota errors
     }
@@ -290,6 +339,171 @@ export function useLearningProgress() {
     }));
   }, []);
 
+  // Track 4: Beginning Database Design
+  const toggleDbChapterComplete = useCallback((chapterId: number) => {
+    setProgress((p) => {
+      const exists = p.dbCompletedChapters.includes(chapterId);
+      return {
+        ...p,
+        dbCompletedChapters: exists
+          ? p.dbCompletedChapters.filter((id) => id !== chapterId)
+          : [...p.dbCompletedChapters, chapterId],
+      };
+    });
+  }, []);
+
+  const markDbLabComplete = useCallback((labId: number) => {
+    setProgress((p) =>
+      p.dbCompletedLabs.includes(labId) ? p : { ...p, dbCompletedLabs: [...p.dbCompletedLabs, labId] },
+    );
+  }, []);
+
+  const toggleDbCaseStudyStage = useCallback((stage: number) => {
+    setProgress((p) => {
+      const exists = p.dbCaseStudyCompletedStages.includes(stage);
+      return {
+        ...p,
+        dbCaseStudyCompletedStages: exists
+          ? p.dbCaseStudyCompletedStages.filter((s) => s !== stage)
+          : [...p.dbCaseStudyCompletedStages, stage].sort(),
+      };
+    });
+  }, []);
+
+  const toggleDbChecklistItem = useCallback((itemId: string) => {
+    setProgress((p) => {
+      const exists = p.dbChecklistCheckedIds.includes(itemId);
+      return {
+        ...p,
+        dbChecklistCheckedIds: exists
+          ? p.dbChecklistCheckedIds.filter((id) => id !== itemId)
+          : [...p.dbChecklistCheckedIds, itemId],
+      };
+    });
+  }, []);
+
+  const recordDbQuizResult = useCallback((score: number, total: number, wrongIds: string[]) => {
+    setProgress((p) => ({
+      ...p,
+      dbQuizResult: {
+        bestScore: Math.max(p.dbQuizResult?.bestScore ?? 0, score),
+        total,
+        wrongQuestionIds: wrongIds,
+        attempts: (p.dbQuizResult?.attempts ?? 0) + 1,
+      },
+    }));
+  }, []);
+
+  // Track 5: Backend Developer in 30 Days
+  const toggleBeChapterComplete = useCallback((chapterId: number) => {
+    setProgress((p) => {
+      const exists = p.beCompletedChapters.includes(chapterId);
+      return {
+        ...p,
+        beCompletedChapters: exists
+          ? p.beCompletedChapters.filter((id) => id !== chapterId)
+          : [...p.beCompletedChapters, chapterId],
+      };
+    });
+  }, []);
+
+  const markBeLabComplete = useCallback((labId: number) => {
+    setProgress((p) =>
+      p.beCompletedLabs.includes(labId) ? p : { ...p, beCompletedLabs: [...p.beCompletedLabs, labId] },
+    );
+  }, []);
+
+  const toggleBeCapstoneStage = useCallback((stage: number) => {
+    setProgress((p) => {
+      const exists = p.beCapstoneCompletedStages.includes(stage);
+      return {
+        ...p,
+        beCapstoneCompletedStages: exists
+          ? p.beCapstoneCompletedStages.filter((s) => s !== stage)
+          : [...p.beCapstoneCompletedStages, stage].sort(),
+      };
+    });
+  }, []);
+
+  const toggleBeChecklistItem = useCallback((itemId: string) => {
+    setProgress((p) => {
+      const exists = p.beChecklistCheckedIds.includes(itemId);
+      return {
+        ...p,
+        beChecklistCheckedIds: exists
+          ? p.beChecklistCheckedIds.filter((id) => id !== itemId)
+          : [...p.beChecklistCheckedIds, itemId],
+      };
+    });
+  }, []);
+
+  const recordBeQuizResult = useCallback((score: number, total: number, wrongIds: string[]) => {
+    setProgress((p) => ({
+      ...p,
+      beQuizResult: {
+        bestScore: Math.max(p.beQuizResult?.bestScore ?? 0, score),
+        total,
+        wrongQuestionIds: wrongIds,
+        attempts: (p.beQuizResult?.attempts ?? 0) + 1,
+      },
+    }));
+  }, []);
+
+  // Track 6: RESTful API Design Patterns
+  const toggleApiChapterComplete = useCallback((chapterId: number) => {
+    setProgress((p) => {
+      const exists = p.apiCompletedChapters.includes(chapterId);
+      return {
+        ...p,
+        apiCompletedChapters: exists
+          ? p.apiCompletedChapters.filter((id) => id !== chapterId)
+          : [...p.apiCompletedChapters, chapterId],
+      };
+    });
+  }, []);
+
+  const markApiLabComplete = useCallback((labId: number) => {
+    setProgress((p) =>
+      p.apiCompletedLabs.includes(labId) ? p : { ...p, apiCompletedLabs: [...p.apiCompletedLabs, labId] },
+    );
+  }, []);
+
+  const toggleApiCapstoneStage = useCallback((stage: number) => {
+    setProgress((p) => {
+      const exists = p.apiCapstoneCompletedStages.includes(stage);
+      return {
+        ...p,
+        apiCapstoneCompletedStages: exists
+          ? p.apiCapstoneCompletedStages.filter((s) => s !== stage)
+          : [...p.apiCapstoneCompletedStages, stage].sort(),
+      };
+    });
+  }, []);
+
+  const toggleApiChecklistItem = useCallback((itemId: string) => {
+    setProgress((p) => {
+      const exists = p.apiChecklistCheckedIds.includes(itemId);
+      return {
+        ...p,
+        apiChecklistCheckedIds: exists
+          ? p.apiChecklistCheckedIds.filter((id) => id !== itemId)
+          : [...p.apiChecklistCheckedIds, itemId],
+      };
+    });
+  }, []);
+
+  const recordApiQuizResult = useCallback((score: number, total: number, wrongIds: string[]) => {
+    setProgress((p) => ({
+      ...p,
+      apiQuizResult: {
+        bestScore: Math.max(p.apiQuizResult?.bestScore ?? 0, score),
+        total,
+        wrongQuestionIds: wrongIds,
+        attempts: (p.apiQuizResult?.attempts ?? 0) + 1,
+      },
+    }));
+  }, []);
+
   const toggleBookmark = useCallback((lessonId: string) => {
     setProgress((p) => {
       const exists = p.bookmarks.includes(lessonId);
@@ -347,10 +561,13 @@ export function useLearningProgress() {
       };
       if (
         !parsed ||
-        (parsed.schemaVersion !== 1 && parsed.schemaVersion !== 2) ||
+        (parsed.schemaVersion !== 1 &&
+          parsed.schemaVersion !== 2 &&
+          parsed.schemaVersion !== 3 &&
+          parsed.schemaVersion !== 4) ||
         !Array.isArray(parsed.completedLessons)
       ) {
-        return { ok: false, error: 'File JSON không đúng định dạng UI/UX Studio (v1/v2).' };
+        return { ok: false, error: 'File JSON không đúng định dạng Studio (v1/v2/v3/v4).' };
       }
       setProgress(normalizeState(parsed));
       return { ok: true };
@@ -386,6 +603,21 @@ export function useLearningProgress() {
     toggleFigmaProjectStep,
     updateFigmaShortcutStreak,
     recordFigmaQuizResult,
+    toggleDbChapterComplete,
+    markDbLabComplete,
+    toggleDbCaseStudyStage,
+    toggleDbChecklistItem,
+    recordDbQuizResult,
+    toggleBeChapterComplete,
+    markBeLabComplete,
+    toggleBeCapstoneStage,
+    toggleBeChecklistItem,
+    recordBeQuizResult,
+    toggleApiChapterComplete,
+    markApiLabComplete,
+    toggleApiCapstoneStage,
+    toggleApiChecklistItem,
+    recordApiQuizResult,
     toggleBookmark,
     updateNote,
     toggleChecklistItem,

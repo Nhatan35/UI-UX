@@ -62,6 +62,69 @@ export function parseHash(rawHash: string): AppRoute {
     return { view: 'figma-overview' };
   }
 
+  // Track 4: Database Design
+  if (parts[0] === 'db') {
+    if (parts[1] === 'chapter') {
+      const chId = Number(parts[2]);
+      return {
+        view: 'db-chapter',
+        chapterId: chId >= 1 && chId <= 13 ? chId : 1,
+        sectionId: parts[3] ? decodeURIComponent(parts[3]) : undefined,
+      };
+    }
+    if (parts[1] === 'lab') {
+      const labId = Number(parts[2]);
+      return { view: 'db-lab', labId: labId >= 1 && labId <= 8 ? labId : 1 };
+    }
+    if (parts[1] === 'erd') {
+      return { view: 'db-erd', erdId: parts[2] ? decodeURIComponent(parts[2]) : undefined };
+    }
+    if (parts[1] === 'casestudy') return { view: 'db-casestudy' };
+    if (parts[1] === 'quiz') return { view: 'db-quiz' };
+    return { view: 'db-overview' };
+  }
+
+  // Track 5: Backend Engineering
+  if (parts[0] === 'backend') {
+    if (parts[1] === 'chapter') {
+      const chId = Number(parts[2]);
+      return {
+        view: 'backend-chapter',
+        chapterId: chId >= 1 && chId <= 12 ? chId : 1,
+        sectionId: parts[3] ? decodeURIComponent(parts[3]) : undefined,
+      };
+    }
+    if (parts[1] === 'lab') {
+      const labId = Number(parts[2]);
+      return { view: 'backend-lab', labId: labId >= 1 && labId <= 8 ? labId : 1 };
+    }
+    if (parts[1] === 'capstone') return { view: 'backend-capstone' };
+    if (parts[1] === 'quiz') return { view: 'backend-quiz' };
+    return { view: 'backend-overview' };
+  }
+
+  // Track 6: RESTful API Design Patterns
+  if (parts[0] === 'restapi') {
+    if (parts[1] === 'chapter') {
+      const chId = Number(parts[2]);
+      return {
+        view: 'restapi-chapter',
+        chapterId: chId >= 1 && chId <= 13 ? chId : 1,
+        sectionId: parts[3] ? decodeURIComponent(parts[3]) : undefined,
+      };
+    }
+    if (parts[1] === 'lab') {
+      const labId = Number(parts[2]);
+      return { view: 'restapi-lab', labId: labId >= 1 && labId <= 8 ? labId : 1 };
+    }
+    if (parts[1] === 'specs') {
+      return { view: 'restapi-specs', specId: parts[2] ? decodeURIComponent(parts[2]) : undefined };
+    }
+    if (parts[1] === 'capstone') return { view: 'restapi-capstone' };
+    if (parts[1] === 'quiz') return { view: 'restapi-quiz' };
+    return { view: 'restapi-overview' };
+  }
+
   return { view: 'dashboard' };
 }
 
@@ -109,6 +172,46 @@ export function buildHash(route: AppRoute): string {
       return '#/figma/plugins';
     case 'figma-quiz':
       return '#/figma/quiz';
+    case 'db-overview':
+      return '#/db';
+    case 'db-chapter':
+      return route.sectionId
+        ? `#/db/chapter/${route.chapterId}/${encodeURIComponent(route.sectionId)}`
+        : `#/db/chapter/${route.chapterId}`;
+    case 'db-lab':
+      return `#/db/lab/${route.labId}`;
+    case 'db-erd':
+      return route.erdId ? `#/db/erd/${encodeURIComponent(route.erdId)}` : '#/db/erd';
+    case 'db-casestudy':
+      return '#/db/casestudy';
+    case 'db-quiz':
+      return '#/db/quiz';
+    case 'backend-overview':
+      return '#/backend';
+    case 'backend-chapter':
+      return route.sectionId
+        ? `#/backend/chapter/${route.chapterId}/${encodeURIComponent(route.sectionId)}`
+        : `#/backend/chapter/${route.chapterId}`;
+    case 'backend-lab':
+      return `#/backend/lab/${route.labId}`;
+    case 'backend-capstone':
+      return '#/backend/capstone';
+    case 'backend-quiz':
+      return '#/backend/quiz';
+    case 'restapi-overview':
+      return '#/restapi';
+    case 'restapi-chapter':
+      return route.sectionId
+        ? `#/restapi/chapter/${route.chapterId}/${encodeURIComponent(route.sectionId)}`
+        : `#/restapi/chapter/${route.chapterId}`;
+    case 'restapi-lab':
+      return `#/restapi/lab/${route.labId}`;
+    case 'restapi-specs':
+      return route.specId ? `#/restapi/specs/${encodeURIComponent(route.specId)}` : '#/restapi/specs';
+    case 'restapi-capstone':
+      return '#/restapi/capstone';
+    case 'restapi-quiz':
+      return '#/restapi/quiz';
   }
 }
 

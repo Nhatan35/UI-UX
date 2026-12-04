@@ -3,12 +3,16 @@ import { BookOpen, FlaskConical, HelpCircle } from 'lucide-react';
 import { ALL_LESSONS, getChapterById } from './data/chapters';
 import { UX101_GROUPS, UX101_QUIZ } from './data/ux101';
 import { FIGMA_CHAPTERS, FIGMA_QUIZ } from './data/figma';
+import { DB_CHAPTERS, DB_QUIZ } from './data/db';
+import { BACKEND_CHAPTERS, BACKEND_QUIZ } from './data/backend';
+import { RESTAPI_CHAPTERS, RESTAPI_QUIZ } from './data/restapi';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useLearningProgress } from './hooks/useLearningProgress';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { TopBar } from './components/layout/TopBar';
 import { Sidebar } from './components/layout/Sidebar';
+import { ReadingProgressBar } from './components/layout/ReadingProgressBar';
 import { SearchModal } from './components/layout/SearchModal';
 import { NotesDrawer } from './components/layout/NotesDrawer';
 import { CourseOverview } from './components/dashboard/CourseOverview';
@@ -59,6 +63,67 @@ const FigmaPluginsView = lazy(() =>
   import('./components/figma/FigmaPluginsView').then((m) => ({ default: m.FigmaPluginsView })),
 );
 
+const DbOverview = lazy(() =>
+  import('./components/db/DbOverview').then((m) => ({ default: m.DbOverview })),
+);
+const DbChapterReader = lazy(() =>
+  import('./components/db/DbChapterReader').then((m) => ({ default: m.DbChapterReader })),
+);
+const DbLabContainer = lazy(() =>
+  import('./components/db/DbLabContainer').then((m) => ({ default: m.DbLabContainer })),
+);
+const DbErdGalleryView = lazy(() =>
+  import('./components/db/DbErdGalleryView').then((m) => ({ default: m.DbErdGalleryView })),
+);
+const DbCaseStudyView = lazy(() =>
+  import('./components/db/DbCaseStudyView').then((m) => ({ default: m.DbCaseStudyView })),
+);
+
+// Track 5: Backend Developer in 30 Days
+const BackendOverview = lazy(() =>
+  import('./components/backend/BackendOverview').then((m) => ({ default: m.BackendOverview })),
+);
+const BackendChapterReader = lazy(() =>
+  import('./components/backend/BackendChapterReader').then((m) => ({
+    default: m.BackendChapterReader,
+  })),
+);
+const BackendLabContainer = lazy(() =>
+  import('./components/backend/BackendLabContainer').then((m) => ({
+    default: m.BackendLabContainer,
+  })),
+);
+const BackendCapstoneView = lazy(() =>
+  import('./components/backend/BackendCapstoneView').then((m) => ({
+    default: m.BackendCapstoneView,
+  })),
+);
+
+// Track 6: RESTful API Design Patterns (2025)
+const RestApiOverview = lazy(() =>
+  import('./components/restapi/RestApiOverview').then((m) => ({ default: m.RestApiOverview })),
+);
+const RestApiChapterReader = lazy(() =>
+  import('./components/restapi/RestApiChapterReader').then((m) => ({
+    default: m.RestApiChapterReader,
+  })),
+);
+const RestApiLabContainer = lazy(() =>
+  import('./components/restapi/RestApiLabContainer').then((m) => ({
+    default: m.RestApiLabContainer,
+  })),
+);
+const RestApiSpecsGallery = lazy(() =>
+  import('./components/restapi/RestApiSpecsGallery').then((m) => ({
+    default: m.RestApiSpecsGallery,
+  })),
+);
+const RestApiCapstoneView = lazy(() =>
+  import('./components/restapi/RestApiCapstoneView').then((m) => ({
+    default: m.RestApiCapstoneView,
+  })),
+);
+
 const TrackLoader: React.FC = () => (
   <div className="mx-auto max-w-4xl py-16 text-center text-sm text-slate-500 animate-pulse">
     Đang tải không gian học tập...
@@ -87,6 +152,21 @@ export const App: React.FC = () => {
     toggleFigmaProjectStep,
     updateFigmaShortcutStreak,
     recordFigmaQuizResult,
+    toggleDbChapterComplete,
+    markDbLabComplete,
+    toggleDbCaseStudyStage,
+    toggleDbChecklistItem,
+    recordDbQuizResult,
+    toggleBeChapterComplete,
+    markBeLabComplete,
+    toggleBeCapstoneStage,
+    toggleBeChecklistItem,
+    recordBeQuizResult,
+    toggleApiChapterComplete,
+    markApiLabComplete,
+    toggleApiCapstoneStage,
+    toggleApiChecklistItem,
+    recordApiQuizResult,
     toggleBookmark,
     updateNote,
     toggleChecklistItem,
@@ -118,6 +198,9 @@ export const App: React.FC = () => {
     let targetTrack: TrackId | null = null;
     if (route.view.startsWith('ux101')) targetTrack = 'ux101';
     else if (route.view.startsWith('figma')) targetTrack = 'figma';
+    else if (route.view.startsWith('db')) targetTrack = 'db';
+    else if (route.view.startsWith('backend')) targetTrack = 'backend';
+    else if (route.view.startsWith('restapi')) targetTrack = 'restapi';
     else if (route.view === 'chapter' || route.view === 'preface') targetTrack = 'foundation';
     if (targetTrack && targetTrack !== progress.activeTrack) {
       setActiveTrack(targetTrack);
@@ -131,7 +214,7 @@ export const App: React.FC = () => {
     }
   }, [route]);
 
-  // Prev / Next item keyboard navigation across all 3 tracks
+  // Prev / Next item keyboard navigation across all 4 tracks
   const activeChapter = route.view === 'chapter' ? getChapterById(route.chapterId) : undefined;
   const activeLesson =
     route.view === 'chapter' && activeChapter
@@ -152,13 +235,30 @@ export const App: React.FC = () => {
         const idx = FIGMA_CHAPTERS.findIndex((c) => c.id === route.chapterId);
         const target = FIGMA_CHAPTERS[idx + delta];
         if (target) navigate(`#/figma/chapter/${target.id}`);
+      } else if (route.view === 'db-chapter') {
+        const idx = DB_CHAPTERS.findIndex((c) => c.id === route.chapterId);
+        const target = DB_CHAPTERS[idx + delta];
+        if (target) navigate(`#/db/chapter/${target.id}`);
+      } else if (route.view === 'backend-chapter') {
+        const idx = BACKEND_CHAPTERS.findIndex((c) => c.id === route.chapterId);
+        const target = BACKEND_CHAPTERS[idx + delta];
+        if (target) navigate(`#/backend/chapter/${target.id}`);
+      } else if (route.view === 'restapi-chapter') {
+        const idx = RESTAPI_CHAPTERS.findIndex((c) => c.id === route.chapterId);
+        const target = RESTAPI_CHAPTERS[idx + delta];
+        if (target) navigate(`#/restapi/chapter/${target.id}`);
       }
     },
     [route, activeLesson, navigate],
   );
 
   const canStepItems =
-    Boolean(activeLesson) || route.view === 'ux101-group' || route.view === 'figma-chapter';
+    Boolean(activeLesson) ||
+    route.view === 'ux101-group' ||
+    route.view === 'figma-chapter' ||
+    route.view === 'db-chapter' ||
+    route.view === 'backend-chapter' ||
+    route.view === 'restapi-chapter';
 
   useKeyboardShortcuts({
     disabled: shortcutGameActive,
@@ -179,6 +279,15 @@ export const App: React.FC = () => {
     if (route.view.startsWith('ux101')) return 'ux101-general';
     if (route.view === 'figma-projects') return 'figma-projects';
     if (route.view.startsWith('figma')) return 'figma-general';
+    if (route.view === 'db-lab') return 'db-labs';
+    if (route.view === 'db-casestudy') return 'db-casestudy';
+    if (route.view.startsWith('db')) return 'db-general';
+    if (route.view === 'backend-lab') return 'be-labs';
+    if (route.view === 'backend-capstone') return 'be-capstone';
+    if (route.view.startsWith('backend')) return 'be-general';
+    if (route.view === 'restapi-lab') return 'api-labs';
+    if (route.view === 'restapi-capstone') return 'api-capstone';
+    if (route.view.startsWith('restapi')) return 'api-general';
     return '1';
   })();
 
@@ -361,6 +470,21 @@ export const App: React.FC = () => {
         onNotify={notify}
       />
 
+      <ReadingProgressBar
+        activeTrack={progress.activeTrack}
+        visible={
+          route.view === 'chapter' ||
+          route.view === 'ux101-group' ||
+          route.view === 'figma-chapter' ||
+          route.view === 'db-chapter' ||
+          route.view === 'db-casestudy' ||
+          route.view === 'backend-chapter' ||
+          route.view === 'backend-capstone' ||
+          route.view === 'restapi-chapter' ||
+          route.view === 'restapi-capstone'
+        }
+      />
+
       <div className="flex flex-1 min-w-0">
         {!progress.preferences.focusMode && (
           <Sidebar
@@ -510,6 +634,159 @@ export const App: React.FC = () => {
                   onComplete={(score, total, wrongIds) => {
                     recordFigmaQuizResult(score, total, wrongIds);
                     notify(`✅ Đã lưu kết quả Figma Quiz: ${score}/${total}`);
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+
+              {/* TRACK 4: BEGINNING DATABASE DESIGN */}
+              {route.view === 'db-overview' && (
+                <DbOverview progress={progress} onNavigate={navigate} />
+              )}
+              {route.view === 'db-chapter' && (
+                <DbChapterReader
+                  chapterId={route.chapterId}
+                  progress={progress}
+                  fontSize={progress.preferences.fontSize}
+                  onNavigate={navigate}
+                  onToggleComplete={toggleDbChapterComplete}
+                />
+              )}
+              {route.view === 'db-lab' && (
+                <DbLabContainer
+                  labId={route.labId}
+                  completedLabs={progress.dbCompletedLabs}
+                  onCompleteLab={(id) => {
+                    markDbLabComplete(id);
+                    notify(`🎉 Đã hoàn thành DB Design Lab ${id}!`);
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+              {route.view === 'db-erd' && (
+                <DbErdGalleryView selectedErdId={route.erdId} onNavigate={navigate} />
+              )}
+              {route.view === 'db-casestudy' && (
+                <DbCaseStudyView
+                  progress={progress}
+                  onToggleCaseStage={toggleDbCaseStudyStage}
+                  onToggleChecklist={toggleDbChecklistItem}
+                  onNavigate={navigate}
+                />
+              )}
+              {route.view === 'db-quiz' && (
+                <TrackQuizRunner
+                  title="Database Design Mastery Quiz — 40 Câu Thực Chiến"
+                  subtitle="Kiểm tra toàn bộ 13 chương Beginning Database Design (RDBMS, ERD, 1NF–5NF, SQL, Denormalization, Data Warehouse, Indexes, Triggers & Hardware) — hỗ trợ Làm nhanh 10 câu."
+                  backHash="#/db"
+                  backLabel="Quay lại Tổng quan DB Design"
+                  questions={DB_QUIZ}
+                  previousRecord={progress.dbQuizResult}
+                  enableQuick10
+                  onComplete={(score, total, wrongIds) => {
+                    recordDbQuizResult(score, total, wrongIds);
+                    notify(`✅ Đã lưu kết quả DB Design Quiz: ${score}/${total}`);
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+
+              {/* TRACK 5: BACKEND DEVELOPER IN 30 DAYS */}
+              {route.view === 'backend-overview' && (
+                <BackendOverview progress={progress} onNavigate={navigate} />
+              )}
+              {route.view === 'backend-chapter' && (
+                <BackendChapterReader
+                  chapterId={route.chapterId}
+                  progress={progress}
+                  fontSize={progress.preferences.fontSize}
+                  onNavigate={navigate}
+                  onToggleComplete={toggleBeChapterComplete}
+                />
+              )}
+              {route.view === 'backend-lab' && (
+                <BackendLabContainer
+                  labId={route.labId}
+                  completedLabs={progress.beCompletedLabs}
+                  onCompleteLab={(id) => {
+                    markBeLabComplete(id);
+                    notify(`🎉 Đã hoàn thành Backend Lab ${id}!`);
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+              {route.view === 'backend-capstone' && (
+                <BackendCapstoneView
+                  progress={progress}
+                  onToggleStage={toggleBeCapstoneStage}
+                  onToggleChecklist={toggleBeChecklistItem}
+                  onNavigate={navigate}
+                />
+              )}
+              {route.view === 'backend-quiz' && (
+                <TrackQuizRunner
+                  title="Backend Engineering Mastery Quiz — 40 Câu Thực Chiến"
+                  subtitle="Kiểm định toàn bộ 12 chương Backend Developer in 30 Days (HTTP/Threads, gRPC/REST, SQL/NoSQL/Redis, Testing/TDD, NIST/OAuth2/OWASP, ELK, Docker/Nginx, Caching/p99, Pizza v2 System Design) — hỗ trợ Làm nhanh 10 câu."
+                  backHash="#/backend"
+                  backLabel="Quay lại Tổng quan Backend"
+                  questions={BACKEND_QUIZ}
+                  previousRecord={progress.beQuizResult}
+                  enableQuick10
+                  onComplete={(score, total, wrongIds) => {
+                    recordBeQuizResult(score, total, wrongIds);
+                    notify(`✅ Đã lưu kết quả Backend Quiz: ${score}/${total}`);
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+
+              {/* TRACK 6: RESTFUL API DESIGN PATTERNS (2025) */}
+              {route.view === 'restapi-overview' && (
+                <RestApiOverview progress={progress} onNavigate={navigate} />
+              )}
+              {route.view === 'restapi-chapter' && (
+                <RestApiChapterReader
+                  chapterId={route.chapterId}
+                  progress={progress}
+                  fontSize={progress.preferences.fontSize}
+                  onNavigate={navigate}
+                  onToggleComplete={toggleApiChapterComplete}
+                />
+              )}
+              {route.view === 'restapi-lab' && (
+                <RestApiLabContainer
+                  labId={route.labId}
+                  completedLabs={progress.apiCompletedLabs}
+                  onCompleteLab={(id) => {
+                    markApiLabComplete(id);
+                    notify(`🎉 Đã hoàn thành REST API Lab ${id}!`);
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+              {route.view === 'restapi-specs' && (
+                <RestApiSpecsGallery selectedSpecId={route.specId} onNavigate={navigate} />
+              )}
+              {route.view === 'restapi-capstone' && (
+                <RestApiCapstoneView
+                  progress={progress}
+                  onToggleStage={toggleApiCapstoneStage}
+                  onToggleChecklist={toggleApiChecklistItem}
+                  onNavigate={navigate}
+                />
+              )}
+              {route.view === 'restapi-quiz' && (
+                <TrackQuizRunner
+                  title="RESTful API Design Mastery Quiz — 40 Câu Chuẩn 2025"
+                  subtitle="Kiểm định trọn bộ 13 chương RESTful API Design Patterns (Product/DDD, AsyncAPI 3.0, PATCH RFC 6902/7396, RMM/WADMM, OpenAPI 3.1, 4-Gate CI/CD, RFC 9457, JSON Schema 2020-12, AI Hypermedia HAL-FORMS & RFC 8594 Sunset) — hỗ trợ Làm nhanh 10 câu."
+                  backHash="#/restapi"
+                  backLabel="Quay lại Tổng quan REST API"
+                  questions={RESTAPI_QUIZ}
+                  previousRecord={progress.apiQuizResult}
+                  enableQuick10
+                  onComplete={(score, total, wrongIds) => {
+                    recordApiQuizResult(score, total, wrongIds);
+                    notify(`✅ Đã lưu kết quả REST API Quiz: ${score}/${total}`);
                   }}
                   onNavigate={navigate}
                 />

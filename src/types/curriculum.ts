@@ -2,8 +2,8 @@ export type LearningPathId = 'full' | 'dev-ba' | 'interview';
 export type ChapterTab = 'lesson' | 'lab' | 'quiz';
 export type FontSizePref = 'sm' | 'md' | 'lg';
 export type ThemePref = 'light' | 'dark';
-export type TrackId = 'foundation' | 'ux101' | 'figma';
-export type ContentSource = 'sonowal' | 'ux101' | 'figma';
+export type TrackId = 'foundation' | 'ux101' | 'figma' | 'db' | 'backend' | 'restapi';
+export type ContentSource = 'sonowal' | 'ux101' | 'figma' | 'db' | 'backend' | 'restapi';
 
 export interface ComparisonRow {
   aspect: string;
@@ -176,6 +176,182 @@ export interface FigmaProject {
   steps: { id: string; phase: string; task: string }[];
 }
 
+// Track 4: Beginning Database Design (Gavin Powell)
+export interface DbChapterSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  sqlSnippet?: string;
+  academicVsEasy?: {
+    academic: string;
+    easy: string;
+  };
+  modernBridge?: string;
+}
+
+export interface DbExerciseAnswer {
+  question: string;
+  answer: string;
+  sql?: string;
+}
+
+export interface DbChapter {
+  id: number; // 1..13
+  partNumber: number; // 1..4
+  partTitle: string;
+  title: string;
+  vietnameseTitle: string;
+  pages: string;
+  readingMinutes: number;
+  objectives: string[];
+  summary: string;
+  sections: DbChapterSection[];
+  tryItOut?: {
+    title: string;
+    steps: string[];
+  };
+  authorWarning: string;
+  recommendedLabId: number;
+  exercises?: DbExerciseAnswer[];
+  crossLink?: { label: string; targetHash: string };
+}
+
+export interface DbErdTable {
+  name: string;
+  role: 'entity' | 'fact' | 'dimension' | 'join';
+  x: number;
+  y: number;
+  w?: number;
+  columns: {
+    name: string;
+    datatype: string;
+    modernType?: string;
+    key?: 'PK' | 'FK' | 'PK/FK' | 'UK';
+    nullable?: boolean;
+  }[];
+}
+
+export interface DbErdRelation {
+  from: string;
+  to: string;
+  label: string;
+  type: '1:N' | '1:0..N' | '1:0..1' | 'M:N' | 'self';
+  identifying?: boolean;
+}
+
+export interface DbReferenceErd {
+  id: string;
+  figureRef: string;
+  title: string;
+  modelType: 'OLTP' | 'Data Warehouse';
+  domain: 'Bookstore' | 'Musicians' | 'Auction House';
+  summary: string;
+  tables: DbErdTable[];
+  relations: DbErdRelation[];
+  ddlPreview: string;
+}
+
+// Track 5: Backend Developer in 30 Days (Pedro Marquez-Soto)
+export type BackendDiagramKey =
+  | 'be-7-blocks'
+  | 'be-thread-stateless'
+  | 'be-oauth2-flow'
+  | 'be-elk-pipeline'
+  | 'be-cache-patterns'
+  | 'be-pizza-v2-hld';
+
+export interface BackendChapterSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  codeSnippet?: {
+    language: string;
+    title: string;
+    code: string;
+  };
+  tradeOffTable?: ComparisonTableData;
+  caseNote?: string;
+}
+
+export interface BackendChapter {
+  id: number; // 1..12
+  partNumber: number; // 1..3
+  partTitle: string;
+  title: string;
+  vietnameseTitle: string;
+  pages: string;
+  readingMinutes: number;
+  objectives: string[];
+  summary: string;
+  diagram?: BackendDiagramKey;
+  sections: BackendChapterSection[];
+  productionPitfall: string;
+  recommendedLabId: number;
+  bookQuestions?: {
+    question: string;
+    answer: string;
+  }[];
+  crossLink?: { label: string; targetHash: string };
+}
+
+// Track 6: RESTful API Design Patterns and Best Practices (Andrzej Jarzyna & Samir Amzani, 2025)
+export type RestApiDiagramKey =
+  | 'api-7-lifecycle'
+  | 'api-ddd-experience'
+  | 'api-maturity-matrix'
+  | 'api-4gate-cicd'
+  | 'api-async-202-303'
+  | 'api-ai-hypermedia';
+
+export interface RestApiChapterSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  codeSnippet?: {
+    language: string;
+    title: string;
+    code: string;
+  };
+  patternVsAntiPattern?: {
+    pattern: string;
+    antiPattern: string;
+  };
+  caseStudyBox?: string;
+}
+
+export interface RestApiChapter {
+  id: number; // 1..13
+  partNumber: number; // 1..3
+  partTitle: string;
+  title: string;
+  vietnameseTitle: string;
+  pages: string;
+  readingMinutes: number;
+  rfcBadges?: string[];
+  objectives: string[];
+  summary: string;
+  diagram?: RestApiDiagramKey;
+  sections: RestApiChapterSection[];
+  architectWarning: string;
+  recommendedLabId: number;
+  crossLink?: { label: string; targetHash: string };
+}
+
+export interface RestApiSpecDoc {
+  id: string;
+  filename: string;
+  standard: string;
+  chapterRef: string;
+  title: string;
+  summary: string;
+  highlights: string[];
+  language: 'yaml' | 'json';
+  content: string;
+}
+
 export interface GlossaryItem {
   id: string;
   term: string;
@@ -214,7 +390,7 @@ export interface QuizRecord {
 }
 
 export interface LearningProgressState {
-  schemaVersion: 2;
+  schemaVersion: 4;
   activeTrack: TrackId;
   selectedPath: LearningPathId | null;
   lastVisitedHash: string;
@@ -238,6 +414,24 @@ export interface LearningProgressState {
   figmaProjectSteps: Record<string, string[]>;
   figmaShortcutBestStreak: number;
   figmaQuizResult?: QuizRecord;
+  // Track 4: Beginning Database Design
+  dbCompletedChapters: number[];
+  dbCompletedLabs: number[];
+  dbCaseStudyCompletedStages: number[];
+  dbChecklistCheckedIds: string[];
+  dbQuizResult?: QuizRecord;
+  // Track 5: Backend Developer in 30 Days
+  beCompletedChapters: number[];
+  beCompletedLabs: number[];
+  beCapstoneCompletedStages: number[];
+  beChecklistCheckedIds: string[];
+  beQuizResult?: QuizRecord;
+  // Track 6: RESTful API Design Patterns (2025)
+  apiCompletedChapters: number[];
+  apiCompletedLabs: number[];
+  apiCapstoneCompletedStages: number[];
+  apiChecklistCheckedIds: string[];
+  apiQuizResult?: QuizRecord;
   preferences: {
     theme: ThemePref;
     fontSize: FontSizePref;
@@ -265,4 +459,24 @@ export type AppRoute =
   | { view: 'figma-lab'; labId: number }
   | { view: 'figma-projects'; projectId?: string }
   | { view: 'figma-plugins' }
-  | { view: 'figma-quiz' };
+  | { view: 'figma-quiz' }
+  // Track 4: Beginning Database Design
+  | { view: 'db-overview' }
+  | { view: 'db-chapter'; chapterId: number; sectionId?: string }
+  | { view: 'db-lab'; labId: number }
+  | { view: 'db-erd'; erdId?: string }
+  | { view: 'db-casestudy' }
+  | { view: 'db-quiz' }
+  // Track 5: Backend Engineering
+  | { view: 'backend-overview' }
+  | { view: 'backend-chapter'; chapterId: number; sectionId?: string }
+  | { view: 'backend-lab'; labId: number }
+  | { view: 'backend-capstone' }
+  | { view: 'backend-quiz' }
+  // Track 6: RESTful API Design Patterns
+  | { view: 'restapi-overview' }
+  | { view: 'restapi-chapter'; chapterId: number; sectionId?: string }
+  | { view: 'restapi-lab'; labId: number }
+  | { view: 'restapi-specs'; specId?: string }
+  | { view: 'restapi-capstone' }
+  | { view: 'restapi-quiz' };

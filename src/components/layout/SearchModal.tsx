@@ -10,11 +10,19 @@ import {
   PenTool,
   FolderKanban,
   Puzzle,
+  Database,
+  Network,
+  Server,
+  Waypoints,
+  FileCode2,
 } from 'lucide-react';
 import { ALL_LESSONS, CHAPTERS } from '../../data/chapters';
 import { GLOSSARY_ITEMS } from '../../data/glossary';
 import { ALL_UX101_PRINCIPLES, UX101_LABS } from '../../data/ux101';
 import { FIGMA_CHAPTERS, FIGMA_LABS, FIGMA_PLUGINS, FIGMA_PROJECTS } from '../../data/figma';
+import { DB_CHAPTERS, DB_LABS, DB_REFERENCE_ERDS } from '../../data/db';
+import { BACKEND_CHAPTERS, BACKEND_LABS } from '../../data/backend';
+import { RESTAPI_CHAPTERS, RESTAPI_LABS, RESTAPI_SPEC_DOCS } from '../../data/restapi';
 
 interface SearchModalProps {
   open: boolean;
@@ -23,8 +31,20 @@ interface SearchModalProps {
 }
 
 interface SearchHit {
-  type: 'lesson' | 'lab' | 'glossary' | 'ux101' | 'figma' | 'project' | 'plugin';
-  badge: 'Sonowal' | '101 UX' | 'Figma';
+  type:
+    | 'lesson'
+    | 'lab'
+    | 'glossary'
+    | 'ux101'
+    | 'figma'
+    | 'project'
+    | 'plugin'
+    | 'db'
+    | 'erd'
+    | 'backend'
+    | 'restapi'
+    | 'spec';
+  badge: 'Sonowal' | '101 UX' | 'Figma' | 'DB Design' | 'Backend' | 'REST API';
   title: string;
   subtitle: string;
   hash: string;
@@ -157,13 +177,130 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
       }
     }
 
-    // Glossary across all 3 books
+    // Track 4 Database Design Chapters, Labs & ERDs
+    for (const ch of DB_CHAPTERS) {
+      const hay = `db chapter ${ch.id} ${ch.title} ${ch.vietnameseTitle} ${ch.summary}`.toLowerCase();
+      if (q ? hay.includes(q) : ch.id <= 3) {
+        hits.push({
+          type: 'db',
+          badge: 'DB Design',
+          title: `DB Ch.${ch.id}: ${ch.title} — ${ch.vietnameseTitle}`,
+          subtitle: ch.summary,
+          hash: `#/db/chapter/${ch.id}`,
+        });
+      }
+    }
+    for (const lab of DB_LABS) {
+      const hay = `${lab.title} ${lab.chapterRef} ${lab.summary}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        hits.push({
+          type: 'lab',
+          badge: 'DB Design',
+          title: lab.title,
+          subtitle: lab.summary,
+          hash: `#/db/lab/${lab.id}`,
+        });
+      }
+    }
+    if (q) {
+      for (const erd of DB_REFERENCE_ERDS) {
+        const hay = `${erd.title} ${erd.figureRef} ${erd.domain} ${erd.modelType} ${erd.summary}`.toLowerCase();
+        if (hay.includes(q)) {
+          hits.push({
+            type: 'erd',
+            badge: 'DB Design',
+            title: `ERD: ${erd.title}`,
+            subtitle: `${erd.figureRef} • ${erd.modelType}`,
+            hash: `#/db/erd/${erd.id}`,
+          });
+        }
+      }
+    }
+
+    // Track 5 Backend Chapters & Labs
+    for (const ch of BACKEND_CHAPTERS) {
+      const hay = `backend chapter ${ch.id} ${ch.title} ${ch.vietnameseTitle} ${ch.summary}`.toLowerCase();
+      if (q ? hay.includes(q) : ch.id <= 2) {
+        hits.push({
+          type: 'backend',
+          badge: 'Backend',
+          title: `Backend Ch.${ch.id}: ${ch.title}`,
+          subtitle: `${ch.vietnameseTitle} • ${ch.pages}`,
+          hash: `#/backend/chapter/${ch.id}`,
+        });
+      }
+    }
+    for (const lab of BACKEND_LABS) {
+      const hay = `${lab.title} ${lab.chapterRef} ${lab.summary} ${lab.skills.join(' ')}`.toLowerCase();
+      if (q && hay.includes(q)) {
+        hits.push({
+          type: 'lab',
+          badge: 'Backend',
+          title: lab.title,
+          subtitle: lab.summary,
+          hash: `#/backend/lab/${lab.id}`,
+        });
+      }
+    }
+
+    // Track 6 REST API Chapters, Labs & Specs
+    for (const ch of RESTAPI_CHAPTERS) {
+      const hay = `rest api chapter ${ch.id} ${ch.title} ${ch.vietnameseTitle} ${ch.summary} ${(ch.rfcBadges ?? []).join(' ')}`.toLowerCase();
+      if (q ? hay.includes(q) : ch.id <= 2) {
+        hits.push({
+          type: 'restapi',
+          badge: 'REST API',
+          title: `API Ch.${ch.id}: ${ch.title}`,
+          subtitle: `${ch.vietnameseTitle} • ${ch.pages}`,
+          hash: `#/restapi/chapter/${ch.id}`,
+        });
+      }
+    }
+    for (const lab of RESTAPI_LABS) {
+      const hay = `${lab.title} ${lab.chapterRef} ${lab.summary} ${lab.skills.join(' ')}`.toLowerCase();
+      if (q && hay.includes(q)) {
+        hits.push({
+          type: 'lab',
+          badge: 'REST API',
+          title: lab.title,
+          subtitle: lab.summary,
+          hash: `#/restapi/lab/${lab.id}`,
+        });
+      }
+    }
+    if (q) {
+      for (const spec of RESTAPI_SPEC_DOCS) {
+        const hay = `${spec.title} ${spec.filename} ${spec.standard} ${spec.summary}`.toLowerCase();
+        if (hay.includes(q)) {
+          hits.push({
+            type: 'spec',
+            badge: 'REST API',
+            title: `Spec: ${spec.title}`,
+            subtitle: `${spec.standard} • ${spec.filename}`,
+            hash: `#/restapi/specs/${spec.id}`,
+          });
+        }
+      }
+    }
+
+    // Glossary across all 6 books
     for (const g of GLOSSARY_ITEMS) {
       const hay = `${g.term} ${g.vietnamese} ${g.definition}`.toLowerCase();
       if (q && hay.includes(q)) {
         hits.push({
           type: 'glossary',
-          badge: g.source === 'figma' ? 'Figma' : g.source === 'ux101' ? '101 UX' : 'Sonowal',
+          badge:
+            g.source === 'figma'
+              ? 'Figma'
+              : g.source === 'ux101'
+              ? '101 UX'
+              : g.source === 'db'
+              ? 'DB Design'
+              : g.source === 'backend'
+              ? 'Backend'
+              : g.source === 'restapi'
+              ? 'REST API'
+              : 'Sonowal',
           title: `${g.term} — ${g.vietnamese}`,
           subtitle: g.definition,
           hash: g.targetHash,
@@ -171,7 +308,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
       }
     }
 
-    return hits.slice(0, 18);
+    return hits.slice(0, 20);
   }, [query]);
 
   if (!open) return null;
@@ -181,6 +318,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
       return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
     if (badge === 'Figma')
       return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
+    if (badge === 'DB Design')
+      return 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300';
+    if (badge === 'Backend')
+      return 'bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300';
+    if (badge === 'REST API')
+      return 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
     return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300';
   };
 
@@ -189,7 +332,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
       className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 backdrop-blur-xs p-4 pt-[10vh]"
       role="dialog"
       aria-modal="true"
-      aria-label="Tìm kiếm nhanh toàn bộ 3 giáo trình"
+      aria-label="Tìm kiếm nhanh toàn bộ 4 giáo trình"
       onClick={onClose}
     >
       <div
@@ -203,7 +346,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm trong 3 cuốn sách: Auto Layout, Smart Animate, Dark Pattern, #18, Finio, WCAG, Hick..."
+            placeholder="Tìm trong 6 cuốn sách: Docker, Redis, OAuth2, OpenAPI 3.1, RFC 9457, HAL, 3NF, Figma..."
             className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
           />
           <button
@@ -242,6 +385,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose, onNavig
                       {hit.type === 'figma' && <PenTool className="h-4 w-4 text-emerald-600" />}
                       {hit.type === 'project' && <FolderKanban className="h-4 w-4 text-violet-500" />}
                       {hit.type === 'plugin' && <Puzzle className="h-4 w-4 text-sky-600" />}
+                      {hit.type === 'db' && <Database className="h-4 w-4 text-cyan-600" />}
+                      {hit.type === 'erd' && <Network className="h-4 w-4 text-indigo-600" />}
+                      {hit.type === 'backend' && <Server className="h-4 w-4 text-violet-600" />}
+                      {hit.type === 'restapi' && <Waypoints className="h-4 w-4 text-rose-600" />}
+                      {hit.type === 'spec' && <FileCode2 className="h-4 w-4 text-rose-500" />}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">

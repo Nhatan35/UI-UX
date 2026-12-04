@@ -16,6 +16,15 @@ const EXTRA_NOTE_TARGETS: { key: string; label: string }[] = [
   { key: 'ux101-labs', label: 'Track 2 — 8 Phòng Lab 101 UX' },
   { key: 'figma-general', label: 'Track 3 — Figma Mastery (20 Chương & Phím tắt)' },
   { key: 'figma-projects', label: 'Track 3 — 4 Dự án Portfolio (Finio/Focusly/Orbit/Serene)' },
+  { key: 'db-general', label: 'Track 4 — Database Design (13 Chương & Normalization)' },
+  { key: 'db-labs', label: 'Track 4 — 8 Phòng Lab DB & SQL Tuning' },
+  { key: 'db-casestudy', label: 'Track 4 — Case Study OLTP/DW & DB Capstone' },
+  { key: 'be-general', label: 'Track 5 — Backend Engineering (12 Chương & System Design)' },
+  { key: 'be-labs', label: 'Track 5 — 8 Phòng Lab Backend (Docker, Redis, ELK, Chaos)' },
+  { key: 'be-capstone', label: 'Track 5 — Pizza Place v2 Capstone & Interview Prep' },
+  { key: 'api-general', label: 'Track 6 — RESTful API Design (13 Chương, OAS 3.1, AI HAL)' },
+  { key: 'api-labs', label: 'Track 6 — 8 Phòng Lab REST API (PATCH, CI/CD, JSON Schema)' },
+  { key: 'api-capstone', label: 'Track 6 — Magic Items Store Capstone & API Governance' },
 ];
 
 export const NotesDrawer: React.FC<NotesDrawerProps> = ({
@@ -38,7 +47,7 @@ export const NotesDrawer: React.FC<NotesDrawerProps> = ({
   const currentNote = notes[selectedId] || '';
 
   const exportAllNotes = () => {
-    const lines = ['# Sổ Ghi Chú Học Tập — UI/UX & Figma Master Studio\n'];
+    const lines = ['# Sổ Ghi Chú Học Tập — UI/UX, Figma & Database Master Studio\n'];
     for (const ch of CHAPTERS) {
       const content = notes[String(ch.id)]?.trim();
       if (content) {
@@ -73,7 +82,7 @@ export const NotesDrawer: React.FC<NotesDrawerProps> = ({
           <div className="flex items-center gap-2">
             <StickyNote className="h-5 w-5 text-amber-500" />
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Sổ Ghi Chú 3 Tracks
+              Sổ Ghi Chú 6 Tracks
             </h2>
           </div>
           <button
@@ -106,7 +115,7 @@ export const NotesDrawer: React.FC<NotesDrawerProps> = ({
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Track 2 & Track 3 — 101 UX & Figma Mastery">
+            <optgroup label="Track 2 – 6 — 101 UX, Figma, DB, Backend & REST API">
               {EXTRA_NOTE_TARGETS.map((item) => (
                 <option key={item.key} value={item.key}>
                   {item.label} {notes[item.key]?.trim() ? '•' : ''}

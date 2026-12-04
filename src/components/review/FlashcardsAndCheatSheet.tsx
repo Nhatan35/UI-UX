@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { RotateCw, ChevronLeft, ChevronRight, Layers, FileText } from 'lucide-react';
 import { CHEAT_SHEET_BLOCKS, FLASHCARDS } from '../../data/flashcards';
+import type { ContentSource } from '../../types/curriculum';
 
 export const FlashcardsAndCheatSheet: React.FC = () => {
   const [mode, setMode] = useState<'flashcards' | 'cheatsheet'>('flashcards');
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'sonowal' | 'ux101' | 'figma'>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | ContentSource>('all');
   const [filterCh, setFilterCh] = useState<number>(0);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -24,7 +25,7 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
     setIndex((prev) => (prev + delta + cards.length) % cards.length);
   };
 
-  const countBySource = (src: 'sonowal' | 'ux101' | 'figma') =>
+  const countBySource = (src: ContentSource) =>
     FLASHCARDS.filter((c) => (c.source ?? 'sonowal') === src).length;
 
   return (
@@ -32,10 +33,10 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Trung Tâm Ôn Tập 3 Sách: Flashcards & Cheat Sheet
+            Trung Tâm Ôn Tập 6 Sách: Flashcards & Cheat Sheet
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Ôn nhanh {FLASHCARDS.length} thẻ kiến thức cốt lõi (Sonowal + 101 UX + Figma) và bảng tra cứu 1 trang.
+            Ôn nhanh {FLASHCARDS.length} thẻ kiến thức cốt lõi (Sonowal + 101 UX + Figma + DB Design + Backend + REST API) và {CHEAT_SHEET_BLOCKS.length} khối tra cứu 1 trang.
           </p>
         </div>
 
@@ -60,14 +61,14 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <FileText className="h-4 w-4" /> Cheat Sheet 3 Sách
+            <FileText className="h-4 w-4" /> Cheat Sheet 6 Sách ({CHEAT_SHEET_BLOCKS.length})
           </button>
         </div>
       </div>
 
       {mode === 'flashcards' ? (
         <div className="space-y-4">
-          {/* 3-Track source filter */}
+          {/* 6-Track source filter */}
           <div className="flex flex-wrap gap-2">
             {(
               [
@@ -75,6 +76,9 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
                 ['sonowal', `Track 1: Sonowal (${countBySource('sonowal')})`],
                 ['ux101', `Track 2: 101 UX (${countBySource('ux101')})`],
                 ['figma', `Track 3: Figma (${countBySource('figma')})`],
+                ['db', `Track 4: DB Design (${countBySource('db')})`],
+                ['backend', `Track 5: Backend (${countBySource('backend')})`],
+                ['restapi', `Track 6: REST API (${countBySource('restapi')})`],
               ] as const
             ).map(([src, label]) => (
               <button
@@ -88,10 +92,16 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
                 }}
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
                   sourceFilter === src
-                    ? src === 'ux101'
+                    ? src === 'restapi'
+                      ? 'bg-rose-600 text-white'
+                      : src === 'backend'
+                      ? 'bg-violet-600 text-white'
+                      : src === 'ux101'
                       ? 'bg-amber-600 text-white'
                       : src === 'figma'
                       ? 'bg-emerald-600 text-white'
+                      : src === 'db'
+                      ? 'bg-cyan-600 text-white'
                       : 'bg-indigo-600 text-white'
                     : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
@@ -136,16 +146,24 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
                 <div className="flex items-center justify-between text-xs gap-2">
                   <span
                     className={`rounded-lg px-2.5 py-1 font-bold ${
-                      current.source === 'ux101'
+                      current.source === 'restapi'
+                        ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                        : current.source === 'backend'
+                        ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300'
+                        : current.source === 'ux101'
                         ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
                         : current.source === 'figma'
                         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                        : current.source === 'db'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300'
                         : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
                     }`}
                   >
-                    {current.source === 'ux101'
-                      ? current.category
-                      : current.source === 'figma'
+                    {current.source === 'ux101' ||
+                    current.source === 'figma' ||
+                    current.source === 'db' ||
+                    current.source === 'backend' ||
+                    current.source === 'restapi'
                       ? current.category
                       : `Ch.${current.chapterId} • ${current.category}`}
                   </span>
@@ -207,24 +225,44 @@ export const FlashcardsAndCheatSheet: React.FC = () => {
         </div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
-          {CHEAT_SHEET_BLOCKS.map((blk, i) => (
-            <div
-              key={i}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
-            >
-              <h2 className="text-base font-extrabold text-indigo-700 dark:text-indigo-300">
-                {blk.title}
-              </h2>
-              <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                {blk.items.map((it, j) => (
-                  <li key={j} className="flex items-start gap-2">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-indigo-500 shrink-0" />
-                    <span>{it}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {CHEAT_SHEET_BLOCKS.map((blk, i) => {
+            const isTrack5 = blk.title.includes('Track 5');
+            const isTrack6 = blk.title.includes('Track 6');
+            return (
+              <div
+                key={i}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
+              >
+                <h2
+                  className={`text-base font-extrabold ${
+                    isTrack6
+                      ? 'text-rose-700 dark:text-rose-300'
+                      : isTrack5
+                      ? 'text-violet-700 dark:text-violet-300'
+                      : 'text-indigo-700 dark:text-indigo-300'
+                  }`}
+                >
+                  {blk.title}
+                </h2>
+                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                  {blk.items.map((it, j) => (
+                    <li key={j} className="flex items-start gap-2">
+                      <span
+                        className={`mt-2 h-1.5 w-1.5 rounded-full shrink-0 ${
+                          isTrack6
+                            ? 'bg-rose-500'
+                            : isTrack5
+                            ? 'bg-violet-500'
+                            : 'bg-indigo-500'
+                        }`}
+                      />
+                      <span>{it}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

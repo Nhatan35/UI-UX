@@ -105,15 +105,28 @@ export const FigmaChapterReader: React.FC<FigmaChapterReaderProps> = ({
 
       {/* Content sections */}
       <div className="space-y-4">
-        {ch.sections.map((sec) => (
+        {ch.sections.map((sec, idxSec) => (
           <section
             key={sec.heading}
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3"
+            className="studio-card rounded-2xl p-6 sm:p-7 space-y-3.5"
           >
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{sec.heading}</h2>
-            <ul className={`space-y-2 list-disc pl-5 text-slate-700 dark:text-slate-200 leading-relaxed ${textSize}`}>
+            <div className="flex items-start gap-3">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-xs font-mono font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5">
+                {String(idxSec + 1).padStart(2, '0')}
+              </span>
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
+                {sec.heading}
+              </h2>
+            </div>
+            <ul className={`space-y-2.5 pl-1 max-w-[70ch] text-slate-700 dark:text-slate-200 leading-relaxed ${textSize}`}>
               {sec.points.map((pt, i) => (
-                <li key={i}>{pt}</li>
+                <li
+                  key={i}
+                  className="flex items-start gap-2.5 rounded-xl bg-stone-50/80 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-800 px-4 py-3"
+                >
+                  <span className="mt-2 h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <span>{pt}</span>
+                </li>
               ))}
             </ul>
           </section>

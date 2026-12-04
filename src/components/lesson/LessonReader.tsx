@@ -155,18 +155,31 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
         {lesson.diagram && <LessonDiagram diagram={lesson.diagram} />}
 
         {/* Sections */}
-        {lesson.sections.map((sec) => (
-          <section key={sec.id} id={sec.id} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{sec.heading}</h2>
+        {lesson.sections.map((sec, idxSec) => (
+          <section
+            key={sec.id}
+            id={sec.id}
+            className="studio-card scroll-mt-24 rounded-2xl p-6 sm:p-7 space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100/80 dark:bg-indigo-950 text-xs font-mono font-extrabold text-indigo-700 dark:text-indigo-300 shrink-0 mt-0.5">
+                {String(idxSec + 1).padStart(2, '0')}
+              </span>
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                {sec.heading}
+              </h2>
+            </div>
 
-            {sec.paragraphs.map((p, idx) => (
-              <p key={idx} className="text-slate-700 dark:text-slate-300">
-                {p}
-              </p>
-            ))}
+            <div className="space-y-3.5 max-w-[70ch]">
+              {sec.paragraphs.map((p, idx) => (
+                <p key={idx} className="text-slate-700 dark:text-slate-200">
+                  {p}
+                </p>
+              ))}
+            </div>
 
             {sec.bullets && (
-              <ul className="space-y-2.5 pl-1">
+              <ul className="space-y-2.5 pl-1 max-w-[70ch]">
                 {sec.bullets.map((b, idx) => {
                   const colonIdx = b.indexOf(':');
                   const lead = colonIdx > 0 && colonIdx < 65 ? b.slice(0, colonIdx + 1) : '';
@@ -174,7 +187,7 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
                   return (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 text-slate-700 dark:text-slate-300"
+                      className="flex items-start gap-2.5 rounded-xl bg-stone-50/80 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-800 p-3.5 text-slate-700 dark:text-slate-200"
                     >
                       <span className="mt-2 h-1.5 w-1.5 rounded-full bg-indigo-500 shrink-0" />
                       <span>
