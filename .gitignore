@@ -1,0 +1,19 @@
+# Dependencies (must be installed fresh per OS / Vercel Linux)
+node_modules/
+
+# Build outputs & TypeScript incremental cache
+dist/
+tsconfig.tsbuildinfo
+
+# Reference textbook PDFs (keep local, do not bloat Git/Vercel)
+*.pdf
+
+# Local environment & Vercel metadata
+.env
+.env.*
+.vercel
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
